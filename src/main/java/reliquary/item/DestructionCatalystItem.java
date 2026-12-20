@@ -30,7 +30,7 @@ public class DestructionCatalystItem extends ChargeableItem {
 
 	@Override
 	protected void addMoreInformation(ItemStack catalyst, @Nullable HolderLookup.Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip2", getTotalCharge(catalyst));
+		tooltipBuilder.charge(this, ".tooltip2", getFuelCount(catalyst));
 
 		if (isEnabled(catalyst)) {
 			tooltipBuilder.absorbActive(Items.GUNPOWDER.getName(new ItemStack(Items.GUNPOWDER)).getString());
@@ -69,7 +69,7 @@ public class DestructionCatalystItem extends ChargeableItem {
 		}
 
 		if (isEnabled(catalyst)) {
-			int freeCapacity = Math.max(gunpowderLimit() - getTotalCharge(catalyst), 0) / gunpowderWorth();
+			int freeCapacity = getFreeFuelCapacity(catalyst, FIRST_SLOT);
 			consumeAndCharge(catalyst, 0, player, freeCapacity, 1, 16);
 		}
 	}
@@ -83,7 +83,7 @@ public class DestructionCatalystItem extends ChargeableItem {
 	public void addStoredCharge(ItemStack catalyst, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
 		int currentCharge = getGunpowder(catalyst);
 		int updatedCharge = chargeToAdd > 0
-				? currentCharge + Math.min(chargeToAdd, Math.max(gunpowderLimit() / gunpowderWorth() - currentCharge, 0))
+				? currentCharge + Math.min(chargeToAdd, Math.max(getContainerSlotLimit(catalyst, slot) - currentCharge, 0))
 				: Math.max(currentCharge + chargeToAdd, 0);
 		catalyst.set(ModDataComponents.GUNPOWDER, updatedCharge);
 	}
@@ -100,7 +100,7 @@ public class DestructionCatalystItem extends ChargeableItem {
 
 	@Override
 	protected int getContainerSlotLimit(int slot) {
-		return slot == 0 ? gunpowderLimit() / gunpowderWorth() : 0;
+		return slot == 0 ? gunpowderLimit() : 0;
 	}
 
 	public static int getGunpowder(ItemStack catalyst) {

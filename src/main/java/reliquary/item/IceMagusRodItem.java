@@ -30,7 +30,7 @@ public class IceMagusRodItem extends ChargeableItem {
 
 	@Override
 	protected void addMoreInformation(ItemStack rod, @Nullable HolderLookup.Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip2", getTotalCharge(rod));
+		tooltipBuilder.charge(this, ".tooltip2", getFuelCount(rod));
 		if (isEnabled(rod)) {
 			tooltipBuilder.absorbActive(Items.SNOWBALL.getName(new ItemStack(Items.SNOWBALL)).getString());
 		} else {
@@ -82,7 +82,7 @@ public class IceMagusRodItem extends ChargeableItem {
 	public void addStoredCharge(ItemStack containerStack, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
 		int currentCharge = getSnowballs(containerStack);
 		int updatedCharge = chargeToAdd > 0
-				? currentCharge + Math.min(chargeToAdd, Math.max(getSnowballLimit() / getSnowballWorth() - currentCharge, 0))
+				? currentCharge + Math.min(chargeToAdd, Math.max(getContainerSlotLimit(containerStack, slot) - currentCharge, 0))
 				: Math.max(currentCharge + chargeToAdd, 0);
 		containerStack.set(ModDataComponents.SNOWBALLS, updatedCharge);
 	}
@@ -94,7 +94,7 @@ public class IceMagusRodItem extends ChargeableItem {
 
 	@Override
 	protected int getContainerSlotLimit(int slot) {
-		return slot == 0 ? getSnowballLimit() / getSnowballWorth() : 0;
+		return slot == 0 ? getSnowballLimit() : 0;
 	}
 
 	@Override
@@ -112,7 +112,7 @@ public class IceMagusRodItem extends ChargeableItem {
 			return;
 		}
 		if (isEnabled(rod)) {
-			int freeCapacity = Math.max(getSnowballLimit() - getTotalCharge(rod), 0) / getSnowballWorth();
+			int freeCapacity = getFreeFuelCapacity(rod, FIRST_SLOT);
 			consumeAndCharge(rod, 0, player, freeCapacity, 1, 16);
 		}
 	}

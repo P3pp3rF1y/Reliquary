@@ -52,7 +52,7 @@ public class RendingGaleItem extends ChargeableItem implements IScrollableItem {
 
 	@Override
 	protected void addMoreInformation(ItemStack rendingGale, @Nullable HolderLookup.Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip2", getMigratedFeatherCount(rendingGale));
+		tooltipBuilder.charge(this, ".tooltip2", getFuelCount(rendingGale));
 		tooltipBuilder.description(this, ".tooltip.controls");
 		if (isEnabled(rendingGale)) {
 			tooltipBuilder.absorbActive(Items.FEATHER.getName(new ItemStack(Items.FEATHER)).getString());
@@ -125,7 +125,7 @@ public class RendingGaleItem extends ChargeableItem implements IScrollableItem {
 		}
 
 		if (isEnabled(rendingGale)) {
-			int freeFeatherCapacity = Math.max(getChargeLimit() - getTotalCharge(rendingGale), 0) / getFeathersWorth();
+			int freeFeatherCapacity = getFreeFuelCapacity(rendingGale, FIRST_SLOT);
 			consumeAndCharge(rendingGale, 0, player, freeFeatherCapacity, 1, 16);
 		}
 	}
@@ -185,7 +185,7 @@ public class RendingGaleItem extends ChargeableItem implements IScrollableItem {
 	@Override
 	public void addStoredCharge(ItemStack containerStack, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
 		int existingFeatherCount = getFeatherCount(containerStack);
-		int maxFeatherCount = getChargeLimit() / getFeathersWorth();
+		int maxFeatherCount = getContainerSlotLimit(containerStack, slot);
 		int featherCount = chargeToAdd > 0
 				? existingFeatherCount + Math.min(chargeToAdd, Math.max(maxFeatherCount - existingFeatherCount, 0))
 				: Math.max(0, existingFeatherCount + chargeToAdd);
@@ -204,7 +204,7 @@ public class RendingGaleItem extends ChargeableItem implements IScrollableItem {
 
 	@Override
 	protected int getContainerSlotLimit(int slot) {
-		return getChargeLimit() / getFeathersWorth();
+		return getChargeLimit();
 	}
 
 	@Override
@@ -261,11 +261,6 @@ public class RendingGaleItem extends ChargeableItem implements IScrollableItem {
 
 	public int getFeatherCount(ItemStack rendingGale) {
 		return getFromHandler(rendingGale, handler -> handler.getCountInSlot(0));
-	}
-
-	public int getMigratedFeatherCount(ItemStack rendingGale) {
-		getTotalCharge(rendingGale);
-		return getFeatherCount(rendingGale);
 	}
 
 	public void doRadialPush(Level level, double posX, double posY, double posZ, @Nullable Player player, boolean pull) {
