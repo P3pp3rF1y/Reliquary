@@ -99,7 +99,7 @@ public class EnderStaffItem extends ChargeableItem implements IScrollableItem {
 			return;
 		}
 
-		int freeCapacity = Math.max(getEnderPearlLimit() - getTotalCharge(staff), 0) / getEnderPearlWorth();
+		int freeCapacity = getFreeFuelCapacity(staff, FIRST_SLOT);
 		consumeAndCharge(staff, 0, player, freeCapacity, 1, 16);
 	}
 
@@ -107,7 +107,7 @@ public class EnderStaffItem extends ChargeableItem implements IScrollableItem {
 	public void addStoredCharge(ItemStack staff, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
 		int currentCharge = getPearlCount(staff);
 		int updatedCharge = chargeToAdd > 0
-				? currentCharge + Math.min(chargeToAdd, Math.max(getEnderPearlLimit() / getEnderPearlWorth() - currentCharge, 0))
+				? currentCharge + Math.min(chargeToAdd, Math.max(getContainerSlotLimit(staff, slot) - currentCharge, 0))
 				: Math.max(currentCharge + chargeToAdd, 0);
 		runOnHandler(staff, handler -> handler.setStackInSlot(0, new ItemStack(Items.ENDER_PEARL, updatedCharge)));
 	}
@@ -129,7 +129,7 @@ public class EnderStaffItem extends ChargeableItem implements IScrollableItem {
 
 	@Override
 	protected int getContainerSlotLimit(int slot) {
-		return getEnderPearlLimit() / getEnderPearlWorth();
+		return getEnderPearlLimit();
 	}
 
 	public int getPearlCount(ItemStack staff) {
@@ -257,7 +257,7 @@ public class EnderStaffItem extends ChargeableItem implements IScrollableItem {
 	@Override
 	protected void addMoreInformation(ItemStack staff, HolderLookup.@Nullable Provider registries, TooltipBuilder tooltipBuilder) {
 		tooltipBuilder.description(this, ".tooltip2");
-		tooltipBuilder.charge(this, ".tooltip.charge", getTotalCharge(staff));
+		tooltipBuilder.charge(this, ".tooltip.charge", getFuelCount(staff));
 
 		if (staff.has(ModDataComponents.WARP_POSITION)) {
 			Identifier dimension = staff.getOrDefault(ModDataComponents.WARP_DIMENSION, Level.OVERWORLD.identifier());

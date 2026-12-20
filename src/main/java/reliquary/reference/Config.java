@@ -451,9 +451,9 @@ public class Config {
 					mundaneBlocks = builder.comment("List of mundane blocks the catalyst will break").defineList("mundaneBlocks", getMundaneBlocksDefault(),
 							() -> "minecraft:dirt", REGISTRY_NAME_MATCHER);
 
-					gunpowderCost = builder.comment("Number of gunpowder it costs per catalyst use").defineInRange("gunpowderCost", 3, 0, 10);
+					gunpowderCost = builder.comment("Charge points consumed per catalyst use").defineInRange("gunpowderCost", 3, 0, 10);
 
-					gunpowderWorth = builder.comment("Number of gunpowder that gets added to catalyst per one that's consumed from players inventory")
+					gunpowderWorth = builder.comment("Charge points supplied by each gunpowder consumed from the player's inventory")
 							.defineInRange("gunpowderWorth", 1, 1, 3);
 
 					gunpowderLimit = builder.comment("Number of gunpowder that can be stored in destruction catalyst").defineInRange("gunpowderLimit", 250, 0,
@@ -504,12 +504,12 @@ public class Config {
 				EnderStaffSettings(ModConfigSpec.Builder builder) {
 					builder.comment("Ender Staff settings").translation(translationKey("items.enderStaff")).push("enderStaff");
 
-					enderPearlCastCost = builder.comment("Number of ender pearls per use").defineInRange("enderPearlCastCost", 1, 0, 3);
+					enderPearlCastCost = builder.comment("Charge points consumed per use").defineInRange("enderPearlCastCost", 1, 0, 3);
 
-					enderPearlNodeWarpCost = builder.comment("Number of ender pearls per teleportation to the wraith node")
+					enderPearlNodeWarpCost = builder.comment("Charge points consumed per teleportation to the wraith node")
 							.defineInRange("enderPearlNodeWarpCost", 1, 0, 3);
 
-					enderPearlWorth = builder.comment("Number of ender pearls that get added to the staff per one that's consumed from players inventory")
+					enderPearlWorth = builder.comment("Charge points supplied by each ender pearl consumed from the player's inventory")
 							.defineInRange("enderPearlWorth", 1, 1, 10);
 
 					enderPearlLimit = builder.comment("Number of ender pearls that the ender staff can store").defineInRange("enderPearlLimit", 250, 0,
@@ -554,9 +554,9 @@ public class Config {
 
 					snowballLimit = builder.comment("Number of snowballs the staff can hold").defineInRange("snowballLimit", 250, 0, ITEM_CAP);
 
-					snowballCost = builder.comment("Number of snowballs it costs when the staff is used").defineInRange("snowballCost", 1, 0, 3);
+					snowballCost = builder.comment("Charge points consumed per staff use").defineInRange("snowballCost", 1, 0, 3);
 
-					snowballWorth = builder.comment("Number of snowballs that get added to the staff per one that's consumed from player's inventory")
+					snowballWorth = builder.comment("Charge points supplied by each snowball consumed from the player's inventory")
 							.defineInRange("snowballWorth", 1, 1, 3);
 
 					snowballDamage = builder.comment("The damage that snowballs cause").defineInRange("snowballDamage", 3, 0, 6);
@@ -604,9 +604,9 @@ public class Config {
 
 					boneMealLimit = builder.comment("Number of bonemeal the rod can hold").defineInRange("boneMealLimit", 250, 0, ITEM_CAP);
 
-					boneMealCost = builder.comment("Number of bonemeal consumed per use").defineInRange("boneMealCost", 1, 0, 3);
+					boneMealCost = builder.comment("Charge points consumed per use").defineInRange("boneMealCost", 1, 0, 3);
 
-					boneMealWorth = builder.comment("Number of bonemeal that gets added to the rod per one that's consumed from player's inventory")
+					boneMealWorth = builder.comment("Charge points supplied by each bonemeal consumed from the player's inventory")
 							.defineInRange("boneMealWorth", 1, 1, 3);
 
 					boneMealLuckPercentChance = builder.comment("Percent chance that a bonemeal will get applied during a luck roll")
@@ -669,9 +669,9 @@ public class Config {
 
 					snowballLimit = builder.comment("Number of snowballs the rod can hold").defineInRange("snowballLimit", 250, 0, ITEM_CAP);
 
-					snowballCost = builder.comment("Number of snowballs it costs when the rod is used").defineInRange("snowballCost", 1, 0, 3);
+					snowballCost = builder.comment("Charge points consumed per rod use").defineInRange("snowballCost", 1, 0, 3);
 
-					snowballWorth = builder.comment("Number of snowballs that get added to the rod per one that's consumed from player's inventory")
+					snowballWorth = builder.comment("Charge points supplied by each snowball consumed from the player's inventory")
 							.defineInRange("snowballWorth", 1, 1, 3);
 
 					snowballDamage = builder.comment("The damage that snowballs cause").defineInRange("snowballDamage", 2, 0, 4);
@@ -782,9 +782,9 @@ public class Config {
 					goldItems = builder.comment("Gold items that can be repaired by the touchstone").defineListAllowEmpty("goldItems", ArrayList::new,
 							() -> getItemRegistryName(Items.GOLDEN_AXE), REGISTRY_NAME_MATCHER);
 
-					glowstoneCost = builder.comment("Number of glowstone that the repair costs").defineInRange("glowstoneCost", 1, 0, 3);
+					glowstoneCost = builder.comment("Charge points consumed per repair").defineInRange("glowstoneCost", 1, 0, 3);
 
-					glowstoneWorth = builder.comment("Number of glowstone that gets added to the touchstone per one in player's inventory")
+					glowstoneWorth = builder.comment("Charge points supplied by each glowstone dust consumed from the player's inventory")
 							.defineInRange("glowstoneWorth", 4, 1, 12);
 
 					glowstoneLimit = builder.comment("Number of glowstone the touchstone can hold").defineInRange("glowstoneLimit", 250, 0, ITEM_CAP);
@@ -907,25 +907,23 @@ public class Config {
 
 					fireChargeLimit = builder.comment("Number of fire charges the staff can hold").defineInRange("fireChargeLimit", 250, 0, ITEM_CAP);
 
-					fireChargeCost = builder.comment("Number of fire charges used when the staff is fired").defineInRange("fireChargeCost", 1, 0, 3);
+					fireChargeCost = builder.comment("Fire charge points consumed when the staff is fired").defineInRange("fireChargeCost", 1, 0, 3);
 
-					fireChargeWorth = builder.comment("Number of fire charges that get added to the staff per one that's consumed from player's inventory")
+					fireChargeWorth = builder.comment("Charge points supplied by each fire charge consumed from the player's inventory")
 							.defineInRange("fireChargeWorth", 1, 1, 3);
 
-					ghastAbsorbWorth = builder
-							.comment("Number of fire charges added to the staff per one that was shot by ghast and gets absorbed by the staff")
-							.defineInRange("ghastAbsorbWorth", 1, 0, 3);
+					ghastAbsorbWorth = builder.comment("Fire charge points supplied by each absorbed ghast fireball").defineInRange("ghastAbsorbWorth", 1, 0,
+							3);
 
 					blazePowderLimit = builder.comment("Number of blaze powder the staff can hold").defineInRange("blazePowderLimit", 250, 0, ITEM_CAP);
 
-					blazePowderCost = builder.comment("Number of blaze powder used when staff is fired").defineInRange("blazePowderCost", 1, 0, 3);
+					blazePowderCost = builder.comment("Blaze powder charge points consumed when staff is fired").defineInRange("blazePowderCost", 1, 0, 3);
 
-					blazePowderWorth = builder.comment("Number of blaze powder that gets added to the staff per one that's consumed from player's inventory")
+					blazePowderWorth = builder.comment("Charge points supplied by each blaze powder consumed from the player's inventory")
 							.defineInRange("blazePowderWorth", 1, 1, 3);
 
-					blazeAbsorbWorth = builder
-							.comment("Number of blaze powder added to the staff per one fireball that was shot by blaze and gets absorbed by the staff")
-							.defineInRange("blazeAbsorbWorth", 1, 0, 3);
+					blazeAbsorbWorth = builder.comment("Blaze powder charge points supplied by each absorbed blaze fireball").defineInRange("blazeAbsorbWorth",
+							1, 0, 3);
 
 					builder.pop();
 				}
@@ -957,13 +955,12 @@ public class Config {
 
 					chargeLimit = builder.comment("Number of feathers the rending gale can hold").defineInRange("chargeLimit", 300, 0, Integer.MAX_VALUE);
 
-					castChargeCost = builder.comment("Number of feathers used when the rending gale is cast in flight mode").defineInRange("castChargeCost", 1,
-							0, 3);
+					castChargeCost = builder.comment("Charge points consumed per use tick in flight, push and pull modes").defineInRange("castChargeCost", 1, 0,
+							3);
 
-					boltChargeCost = builder.comment("Number of feathers used to cast a lightning bolt").defineInRange("boltChargeCost", 100, 0, 250);
+					boltChargeCost = builder.comment("Charge points consumed to cast a lightning bolt").defineInRange("boltChargeCost", 100, 0, 250);
 
-					chargeFeatherWorth = builder
-							.comment("Number of feathers that get added to the rending gale per one that's consumed from player's inventory")
+					chargeFeatherWorth = builder.comment("Charge points supplied by each feather consumed from the player's inventory")
 							.defineInRange("chargeFeatherWorth", 100, 1, 250);
 
 					blockTargetRange = builder.comment("How far a lightning block can be cast").defineInRange("blockTargetRange", 12, 5, 15);
@@ -975,7 +972,8 @@ public class Config {
 					pedestalFlightRange = builder.comment("Range from pedestals at which players will get buffed with flight")
 							.defineInRange("pedestalFlightRange", 30, 10, 100);
 
-					pedestalCostPerSecond = builder.comment("Cost per second of buffing players with flight").defineInRange("pedestalCostPerSecond", 2, 1, 20);
+					pedestalCostPerSecond = builder.comment("Charge points consumed per second of buffing players with flight")
+							.defineInRange("pedestalCostPerSecond", 2, 1, 20);
 
 					pushableEntitiesBlacklist = builder.comment(
 							"Deprecated; use pushableEntitiesBlockList instead. This value is copied once during migration and later changes are ignored. Removal planned in 26.3.")

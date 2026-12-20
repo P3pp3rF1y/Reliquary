@@ -66,7 +66,7 @@ public class HarvestRodItem extends ChargeableItem implements IScrollableItem {
 
 	@Override
 	protected void addMoreInformation(ItemStack rod, HolderLookup.@Nullable Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip2", getBoneMealCharge(rod));
+		tooltipBuilder.charge(this, ".tooltip2", getFuelCount(rod, BONEMEAL_SLOT));
 		for (int slot = 1; slot < getCountOfPlantables(rod); slot++) {
 			ItemStack plantable = getPlantableInSlot(rod, slot);
 			tooltipBuilder.charge(this, ".tooltip3", plantable.getItem().getName(plantable).getString(), getPlantableQuantity(rod, slot));
@@ -127,7 +127,7 @@ public class HarvestRodItem extends ChargeableItem implements IScrollableItem {
 	@Override
 	protected int getContainerSlotLimit(int slot) {
 		if (slot == BONEMEAL_SLOT) {
-			return getBonemealLimit() / getBonemealWorth();
+			return getBonemealLimit();
 		}
 		return Config.COMMON.items.harvestRod.maxCapacityPerPlantable.get();
 	}
@@ -139,7 +139,7 @@ public class HarvestRodItem extends ChargeableItem implements IScrollableItem {
 		}
 
 		if (isEnabled(stack)) {
-			int freeCapacity = Math.max(getBonemealLimit() - getBoneMealCharge(stack), 0) / getBonemealWorth();
+			int freeCapacity = getFreeFuelCapacity(stack, BONEMEAL_SLOT);
 			consumeAndCharge(stack, BONEMEAL_SLOT, player, freeCapacity, 1, 16);
 			consumePlantables(stack, player);
 		}
@@ -149,7 +149,7 @@ public class HarvestRodItem extends ChargeableItem implements IScrollableItem {
 	public void addStoredCharge(ItemStack containerStack, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
 		if (slot == BONEMEAL_SLOT) {
 			int currentCharge = getBoneMealCount(containerStack);
-			int chargeToStore = chargeToAdd > 0 ? Math.min(chargeToAdd, Math.max(getContainerSlotLimit(slot) - currentCharge, 0)) : chargeToAdd;
+			int chargeToStore = chargeToAdd > 0 ? Math.min(chargeToAdd, Math.max(getContainerSlotLimit(containerStack, slot) - currentCharge, 0)) : chargeToAdd;
 			setBoneMealCount(containerStack, Math.max(currentCharge + chargeToStore, 0));
 		} else {
 			incrementPlantable(containerStack, new ItemStack(Items.BONE_MEAL), chargeToAdd);
