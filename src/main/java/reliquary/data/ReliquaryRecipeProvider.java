@@ -79,7 +79,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		registerPotionRecipes(output);
 		registerPedestalRecipes(output);
 
-		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModBlocks.ALKAHESTRY_ALTAR_ITEM.get()).requires(Tags.Items.OBSIDIANS)
+		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModBlocks.ALKAHESTRY_ALTAR_ITEM.get()).requires(Tags.BlockItems.OBSIDIANS.item())
 				.requires(Items.REDSTONE_LAMP).requires(ModItems.NEBULOUS_HEART.get()).requires(ModItems.CATALYZING_GLAND.get())
 				.unlockedBy(HAS_NEBULOUS_HEART_CRITERION, has(ModItems.NEBULOUS_HEART.get())).save(output);
 
@@ -101,7 +101,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		registerUncraftingRecipes();
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.ANGELHEART_VIAL.get()).pattern("GBG").pattern("GCG").pattern("FGF")
-				.define('G', Tags.Items.GLASS_PANES).define('B', Items.MILK_BUCKET).define('C', ModItems.INFERNAL_CLAW.get())
+				.define('G', Tags.BlockItems.GLASS_PANES.item()).define('B', Items.MILK_BUCKET).define('C', ModItems.INFERNAL_CLAW.get())
 				.define('F', ModItems.FERTILE_ESSENCE.get()).unlockedBy(HAS_FERTILE_ESSENCE_CRITERION, has(ModItems.FERTILE_ESSENCE.get())).save(output);
 
 		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModItems.ANGELIC_FEATHER.get()).requires(Tags.Items.FEATHERS)
@@ -132,8 +132,9 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 				.requires(Items.BREAD).requires(ModItems.GLOWING_WATER.get()).unlockedBy("has_glowing_water", has(ModItems.GLOWING_WATER.get())).save(output);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.GLOWING_WATER.get()).pattern("GBG").pattern("GDG").pattern("NGP")
-				.define('G', Tags.Items.GLASS_PANES).define('B', Items.WATER_BUCKET).define('D', Tags.Items.DUSTS_GLOWSTONE).define('P', Tags.Items.GUNPOWDERS)
-				.define('N', Tags.Items.CROPS_NETHER_WART).unlockedBy("has_nether_wart", hasTag(Tags.Items.CROPS_NETHER_WART)).save(output);
+				.define('G', Tags.BlockItems.GLASS_PANES.item()).define('B', Items.WATER_BUCKET).define('D', Tags.Items.DUSTS_GLOWSTONE)
+				.define('P', Tags.Items.GUNPOWDERS).define('N', Tags.Items.CROPS_NETHER_WART)
+				.unlockedBy("has_nether_wart", hasTag(Tags.Items.CROPS_NETHER_WART)).save(output);
 
 		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModItems.GLOWING_WATER.get()).requires(ModItems.EMPTY_POTION_VIAL.get())
 				.requires(Items.WATER_BUCKET).requires(Tags.Items.DUSTS_GLOWSTONE).requires(Tags.Items.GUNPOWDERS).requires(Tags.Items.CROPS_NETHER_WART)
@@ -176,7 +177,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_kraken_shell_fragment", has(ModItems.KRAKEN_SHELL_FRAGMENT.get())).save(output);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.LANTERN_OF_PARANOIA.get()).pattern("ISI").pattern("GMG").pattern(" I ")
-				.define('S', ModItems.SLIME_PEARL.get()).define('G', Tags.Items.GLASS_BLOCKS).define('I', Tags.Items.INGOTS_IRON)
+				.define('S', ModItems.SLIME_PEARL.get()).define('G', Tags.BlockItems.GLASS_BLOCKS.item()).define('I', Tags.Items.INGOTS_IRON)
 				.define('M', ModItems.MOLTEN_CORE.get()).unlockedBy(HAS_MOLTEN_CORE_CRITERION, has(ModItems.MOLTEN_CORE.get())).save(output);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.MAGICBANE.get()).pattern("NG").pattern("IN").define('G', Tags.Items.INGOTS_GOLD)
@@ -189,7 +190,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 				.unlockedBy(HAS_WITHERED_RIB_CRITERION, has(ModItems.WITHERED_RIB.get())).save(output);
 
 		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModItems.MIDAS_TOUCHSTONE.get()).requires(Items.ANVIL)
-				.requires(Tags.Items.STORAGE_BLOCKS_GOLD).requires(Tags.Items.STORAGE_BLOCKS_GOLD).requires(ModItems.MOLTEN_CORE.get())
+				.requires(Tags.BlockItems.STORAGE_BLOCKS_GOLD.item()).requires(Tags.BlockItems.STORAGE_BLOCKS_GOLD.item()).requires(ModItems.MOLTEN_CORE.get())
 				.requires(ModItems.MOLTEN_CORE.get()).requires(ModItems.MOLTEN_CORE.get()).requires(ModItems.CATALYZING_GLAND.get())
 				.requires(ModItems.CATALYZING_GLAND.get()).requires(emptyVoidTearIngredient())
 				.unlockedBy(HAS_MOLTEN_CORE_CRITERION, has(ModItems.MOLTEN_CORE.get())).save(output);
@@ -355,7 +356,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_magma_cream", has(Items.MAGMA_CREAM)).save(conditionalHandgunRecipeOutput);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.EMPTY_MAGAZINE.get()).pattern("I I").pattern("IGI").pattern("SIS")
-				.define('S', Tags.Items.STONES).define('I', Tags.Items.INGOTS_IRON).define('G', Tags.Items.GLASS_BLOCKS)
+				.define('S', Tags.BlockItems.STONES.item()).define('I', Tags.Items.INGOTS_IRON).define('G', Tags.BlockItems.GLASS_BLOCKS.item())
 				.unlockedBy("has_iron_ingot", has(Items.IRON_INGOT)).save(conditionalHandgunRecipeOutput);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.HAMMER_ASSEMBLY.get()).pattern("IIB").pattern("RMI").pattern("III")
@@ -404,7 +405,7 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 
 		addBulletPotionRecipe(conditionalHandgunRecipeOutput, ModItems.NEUTRAL_BULLET.get());
 
-		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModItems.SAND_BULLET.get(), 8).requires(Tags.Items.SANDSTONE_BLOCKS)
+		ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, ModItems.SAND_BULLET.get(), 8).requires(Tags.BlockItems.SANDSTONE_BLOCKS.item())
 				.requires(Tags.Items.SLIME_BALLS).requires(Tags.Items.NUGGETS_GOLD).requires(Tags.Items.GUNPOWDERS)
 				.unlockedBy(HAS_GUNPOWDER_CRITERION, has(Items.GUNPOWDER)).save(conditionalHandgunRecipeOutput);
 
@@ -455,18 +456,18 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.GEMS_DIAMOND, 64, 2).save(recipeOutput, getRecipeKey(Items.DIAMOND));
 		CraftingRecipeBuilder.craftingRecipe(Items.DIRT, 4, 33).save(recipeOutput, getRecipeKey(Items.DIRT));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.GEMS_EMERALD, 32, 2).save(recipeOutput, getRecipeKey(Items.EMERALD));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.END_STONES, 8, 17).save(recipeOutput, getRecipeKey(Items.END_STONE));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.END_STONES.item(), 8, 17).save(recipeOutput, getRecipeKey(Items.END_STONE));
 		CraftingRecipeBuilder.craftingRecipe(Items.FLINT, 8, 9).save(recipeOutput, getRecipeKey(Items.FLINT));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.INGOTS_GOLD, 32, 2).save(recipeOutput, getRecipeKey(Items.GOLD_INGOT));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.GRAVELS, 4, 17).save(recipeOutput, getRecipeKey(Items.GRAVEL));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.GRAVELS.item(), 4, 17).save(recipeOutput, getRecipeKey(Items.GRAVEL));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.GUNPOWDERS, 8, 3).save(recipeOutput, getRecipeKey(Items.GUNPOWDER));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.INGOTS_IRON, 32, 2).save(recipeOutput, getRecipeKey(Items.IRON_INGOT));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.GEMS_LAPIS, 4, 2).save(recipeOutput, getRecipeKey(Items.LAPIS_LAZULI));
 		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.NETHER_STARS, 256, 2).save(recipeOutput, getRecipeKey(Items.NETHER_STAR));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.NETHERRACKS, 4, 9).save(recipeOutput, getRecipeKey(Items.NETHERRACK));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.OBSIDIANS, 8, 5).save(recipeOutput, getRecipeKey(Items.OBSIDIAN));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.SANDS, 4, 33).save(recipeOutput, getRecipeKey(Items.SAND));
-		CraftingRecipeBuilder.craftingRecipe(items, Tags.Items.SANDSTONE_BLOCKS, 4, 9).save(recipeOutput, getRecipeKey(Items.SANDSTONE));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.NETHERRACKS.item(), 4, 9).save(recipeOutput, getRecipeKey(Items.NETHERRACK));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.OBSIDIANS.item(), 8, 5).save(recipeOutput, getRecipeKey(Items.OBSIDIAN));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.SANDS.item(), 4, 33).save(recipeOutput, getRecipeKey(Items.SAND));
+		CraftingRecipeBuilder.craftingRecipe(items, Tags.BlockItems.SANDSTONE_BLOCKS.item(), 4, 9).save(recipeOutput, getRecipeKey(Items.SANDSTONE));
 		CraftingRecipeBuilder.craftingRecipe(items, INGOTS_SILVER, 32, 2).save(
 				recipeOutput.withConditions(new NotCondition(new TagEmptyCondition<>(INGOTS_SILVER))),
 				ResourceKey.create(Registries.RECIPE, Identifier.parse("silver_ingot")));
@@ -494,12 +495,12 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.INGOTS_COPPER, 5).save(output, "copper_ingot");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.GEMS_DIAMOND, 32).save(output, "diamond");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.GEMS_EMERALD, 16).save(output, "emerald");
-		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.END_STONES, 1).save(output, "end_stone");
+		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.BlockItems.END_STONES.item(), 1).save(output, "end_stone");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.ENDER_PEARL, 2).save(output, "ender_pearl");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.FLINT, 2).save(output, "flint");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.GHAST_TEAR, 8).save(output, "ghast_tear");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.INGOTS_GOLD, 6).save(output, "gold_ingot");
-		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.GRAVELS, 1).save(output, "gravel");
+		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.BlockItems.GRAVELS.item(), 1).save(output, "gravel");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.GUNPOWDERS, 4).save(output, "gunpowder");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.HONEYCOMB, 3).save(output, "honeycomb");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.INGOTS_IRON, 6).save(output, "iron_ingot");
@@ -507,13 +508,13 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.MAGMA_CREAM, 3).save(output, "magma_cream");
 		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.NETHER_STARS, 192).save(output, "nether_star");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.NETHERITE_SCRAP, 96).save(output, "netherite_scrap");
-		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.NETHERRACKS, 1).save(output, "netherrack");
-		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.OBSIDIANS, 4).save(output, "obsidian");
+		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.BlockItems.NETHERRACKS.item(), 1).save(output, "netherrack");
+		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.BlockItems.OBSIDIANS.item(), 4).save(output, "obsidian");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.PHANTOM_MEMBRANE, 3).save(output, "phantom_membrane");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.PRISMARINE_CRYSTALS, 4).save(output, "prismarine_crystals");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.PRISMARINE_SHARD, 1).save(output, "prismarine_shard");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.QUARTZ, 5).save(output, "quartz");
-		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.Items.SANDSTONE_BLOCKS, 1).save(output, "sandstone");
+		InfernalTearValueRecipeBuilder.valueRecipe(items, Tags.BlockItems.SANDSTONE_BLOCKS.item(), 1).save(output, "sandstone");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.SHULKER_SHELL, 10).save(output, "shulker_shell");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.SLIME_BALL, 1).save(output, "slime_ball");
 		InfernalTearValueRecipeBuilder.valueRecipe(Items.SOUL_SAND, 2).save(output, "soul_sand");
@@ -525,15 +526,15 @@ public class ReliquaryRecipeProvider extends RecipeProvider {
 		RecipeOutput potionsEnabledRecipeOutput = recipeOutput.withConditions(new PotionsEnabledCondition());
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.EMPTY_POTION_VIAL.get()).pattern("G G").pattern("G G").pattern(" G ")
-				.define('G', Tags.Items.GLASS_PANES).unlockedBy("has_glass_pane", has(Items.GLASS_PANE)).save(potionsEnabledRecipeOutput);
+				.define('G', Tags.BlockItems.GLASS_PANES.item()).unlockedBy("has_glass_pane", has(Items.GLASS_PANE)).save(potionsEnabledRecipeOutput);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.APHRODITE_POTION.get()).pattern("GBG").pattern("GFG").pattern("RGC")
-				.define('G', Tags.Items.GLASS_PANES).define('B', Items.WATER_BUCKET).define('F', ModItems.FERTILE_ESSENCE.get())
+				.define('G', Tags.BlockItems.GLASS_PANES.item()).define('B', Items.WATER_BUCKET).define('F', ModItems.FERTILE_ESSENCE.get())
 				.define('R', Tags.Items.DYES_RED).define('C', Items.COCOA_BEANS).unlockedBy(HAS_FERTILE_ESSENCE_CRITERION, has(ModItems.FERTILE_ESSENCE.get()))
 				.save(potionsEnabledRecipeOutput);
 
 		ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, ModItems.FERTILE_POTION.get()).pattern("GBG").pattern("GFG").pattern("CGY")
-				.define('G', Tags.Items.GLASS_PANES).define('B', Items.WATER_BUCKET).define('F', ModItems.FERTILE_ESSENCE.get())
+				.define('G', Tags.BlockItems.GLASS_PANES.item()).define('B', Items.WATER_BUCKET).define('F', ModItems.FERTILE_ESSENCE.get())
 				.define('C', Tags.Items.DYES_GREEN).define('Y', Tags.Items.DYES_YELLOW)
 				.unlockedBy(HAS_FERTILE_ESSENCE_CRITERION, has(ModItems.FERTILE_ESSENCE.get())).save(potionsEnabledRecipeOutput);
 

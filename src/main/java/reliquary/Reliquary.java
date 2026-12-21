@@ -74,7 +74,6 @@ public class Reliquary {
 	}
 
 	public static void setup(FMLCommonSetupEvent event) {
-		event.enqueueWork(ModItems::registerDispenseBehaviors);
 		PotionMap.initPotionMap();
 		ModItems.registerHandgunMagazines();
 		PedestalItems.init();

@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import reliquary.Reliquary;
 import reliquary.block.*;
@@ -66,14 +67,14 @@ public class ModBlocks {
 
 	public static final Supplier<BlockEntityType<AlkahestryAltarBlockEntity>> ALKAHESTRY_ALTAR_TILE_TYPE = BLOCK_ENTITY_TYPES
 			.register(ALKAHESTRY_ALTAR_REGISTRY_NAME, () -> getBlockEntityType(AlkahestryAltarBlockEntity::new, ALKAHESTRY_ALTAR.get()));
-	public static final Supplier<BlockEntityType<PedestalBlockEntity>> PEDESTAL_TILE_TYPE = BLOCK_ENTITY_TYPES.register("pedestal",
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PedestalBlockEntity>> PEDESTAL_TILE_TYPE = BLOCK_ENTITY_TYPES.register("pedestal",
 			() -> getBlockEntityType(PedestalBlockEntity::new, PEDESTALS.values().stream().map(Supplier::get).toArray(PedestalBlock[]::new)));
-	public static final Supplier<BlockEntityType<PassivePedestalBlockEntity>> PASSIVE_PEDESTAL_TILE_TYPE = BLOCK_ENTITY_TYPES.register("passive_pedestal",
-			() -> getBlockEntityType(PassivePedestalBlockEntity::new,
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PassivePedestalBlockEntity>> PASSIVE_PEDESTAL_TILE_TYPE = BLOCK_ENTITY_TYPES
+			.register("passive_pedestal", () -> getBlockEntityType(PassivePedestalBlockEntity::new,
 					PASSIVE_PEDESTALS.values().stream().map(Supplier::get).toArray(PassivePedestalBlock[]::new)));
 	public static final Supplier<BlockEntityType<ApothecaryCauldronBlockEntity>> APOTHECARY_CAULDRON_TILE_TYPE = BLOCK_ENTITY_TYPES
 			.register(APOTHECARY_CAULDRON_REGISTRY_NAME, () -> getBlockEntityType(ApothecaryCauldronBlockEntity::new, APOTHECARY_CAULDRON.get()));
-	public static final Supplier<BlockEntityType<ApothecaryMortarBlockEntity>> APOTHECARY_MORTAR_TILE_TYPE = BLOCK_ENTITY_TYPES
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ApothecaryMortarBlockEntity>> APOTHECARY_MORTAR_TILE_TYPE = BLOCK_ENTITY_TYPES
 			.register(APOTHECARY_MORTAR_REGISTRY_NAME, () -> getBlockEntityType(ApothecaryMortarBlockEntity::new, APOTHECARY_MORTAR.get()));
 
 	public static final Supplier<BlockItemBase> ALKAHESTRY_ALTAR_ITEM = ITEMS.registerItem(ALKAHESTRY_ALTAR_REGISTRY_NAME,

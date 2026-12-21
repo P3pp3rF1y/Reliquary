@@ -4,7 +4,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import reliquary.Reliquary;
 import reliquary.init.ModBlocks;
 
 import java.util.concurrent.CompletableFuture;
@@ -12,7 +11,7 @@ import java.util.function.Supplier;
 
 public class ReliquaryBlockTagProvider extends BlockTagsProvider {
 	public ReliquaryBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries, Reliquary.MOD_ID);
+		super(output, registries);
 	}
 
 	@Override

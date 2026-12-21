@@ -11,7 +11,7 @@ class SlotMobCharm extends Slot {
 	private final ItemStack belt;
 
 	SlotMobCharm(ItemStack belt, int index) {
-		super(emptyInventory, index, -999, 0);
+		super(emptyInventory, index, -999, 0, Section.CONTAINER);
 
 		this.belt = belt;
 	}

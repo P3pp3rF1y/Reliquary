@@ -29,12 +29,15 @@ public abstract class ChargeableItem extends ToggleableItem {
 	public static final PrimitiveCodec<Integer> STRING_ENCODED_INT = new PrimitiveCodec<>() {
 		@Override
 		public <T> DataResult<Integer> read(final DynamicOps<T> ops, final T input) {
-			return ops.getStringValue(input).map(s -> {
+			return ops.getStringValue(input).flatMap(s -> {
 				if (s.startsWith("i")) {
-					return Integer.parseInt(s.substring(1));
-				} else {
-					return Integer.parseInt(s);
+					try {
+						return DataResult.success(Integer.parseInt(s.substring(1)));
+					} catch (NumberFormatException e) {
+						return DataResult.error(() -> "Invalid integer map key: " + s);
+					}
 				}
+				return DataResult.error(() -> "Expected an i-prefixed integer map key: " + s);
 			});
 		}
 
@@ -93,11 +96,20 @@ public abstract class ChargeableItem extends ToggleableItem {
 	}
 
 	protected int getContainerSlotLimit(ItemStack stack, int slot) {
-		return getContainerSlotLimit(slot);
+		return Math.max(getContainerSlotLimit(slot) - (getPartialCharge(stack, slot) > 0 ? 1 : 0), 0);
 	}
 
 	protected int getContainerSlotLimit(int slot) {
 		return 64;
+	}
+
+	protected long getChargeCapacity(int slot) {
+		return (long) getContainerSlotLimit(slot) * getSlotWorth(slot);
+	}
+
+	protected int getFreeFuelCapacity(ItemStack containerStack, int slot) {
+		long totalCharge = (long) getStoredCharge(containerStack, slot) * getSlotWorth(slot) + getPartialCharge(containerStack, slot);
+		return (int) (Math.max(getChargeCapacity(slot) - totalCharge, 0) / getSlotWorth(slot));
 	}
 
 	protected abstract boolean isItemValidForContainerSlot(ItemStack containerStack, int slot, ItemStack stack);
@@ -116,11 +128,6 @@ public abstract class ChargeableItem extends ToggleableItem {
 		ItemStack consumedStack = InventoryHelper.consumeItemStack(itemMatches, player, maximumToConsume);
 		if (consumedStack.getCount() > 0) {
 			addStoredCharge(containerStack, slot, consumedStack.getCount() * chargePerItem, consumedStack);
-			if (!containerStack.has(ModDataComponents.PARTIAL_CHARGES)) {
-				HashMap<Integer, Integer> charges = new HashMap<>();
-				charges.put(slot, 0);
-				setPartialCharges(containerStack, charges);
-			}
 		}
 	}
 
@@ -132,12 +139,20 @@ public abstract class ChargeableItem extends ToggleableItem {
 		return 0;
 	}
 
+	public int getFuelCount(ItemStack containerStack) {
+		return getFuelCount(containerStack, FIRST_SLOT);
+	}
+
+	public int getFuelCount(ItemStack containerStack, int slot) {
+		return getStoredCharge(containerStack, slot);
+	}
+
 	public int getTotalCharge(ItemStack containerStack) {
 		return getTotalCharge(containerStack, FIRST_SLOT);
 	}
 
 	public int getTotalCharge(ItemStack containerStack, int slot) {
-		long totalCharge = (long) getMigratedStoredCharge(containerStack, slot) * getSlotWorth(slot) + getPartialCharge(containerStack, slot);
+		long totalCharge = (long) getStoredCharge(containerStack, slot) * getSlotWorth(slot) + getPartialCharge(containerStack, slot);
 		return (int) Math.min(totalCharge, Integer.MAX_VALUE);
 	}
 
@@ -157,25 +172,26 @@ public abstract class ChargeableItem extends ToggleableItem {
 		}
 	}
 
-	protected boolean addPartialCharge(ItemStack containerStack, int slot, int chargeToAdd, int pointLimit, ItemStack chargeStack) {
+	protected boolean addPartialCharge(ItemStack containerStack, int slot, int chargeToAdd, ItemStack chargeStack) {
 		int worth = getSlotWorth(slot);
-		int storedCharge = getMigratedStoredCharge(containerStack, slot);
+		int storedCharge = getStoredCharge(containerStack, slot);
 		int currentCharge = getPartialCharge(containerStack, slot);
 		long totalCharge = (long) storedCharge * worth + currentCharge;
-		int remainingCapacity = Math.toIntExact(Math.max(pointLimit - totalCharge, 0));
-		int acceptedCharge = Math.min(Math.max(chargeToAdd, 0), remainingCapacity);
-		int updatedPartialCharge = currentCharge + acceptedCharge;
+		long remainingCapacity = Math.max(getChargeCapacity(slot) - totalCharge, 0);
+		int acceptedCharge = (int) Math.min(Math.max(chargeToAdd, 0), remainingCapacity);
+		long updatedPartialCharge = (long) currentCharge + acceptedCharge;
+		int fullCharges = 0;
 		if (updatedPartialCharge >= worth) {
-			int maxPhysicalCharge = pointLimit / worth;
-			int fullCharges = Math.min(updatedPartialCharge / worth, Math.max(maxPhysicalCharge - storedCharge, 0));
-			if (fullCharges > 0) {
-				ItemStack storedChargeStack = chargeStack.copy();
-				storedChargeStack.setCount(fullCharges);
-				addStoredCharge(containerStack, slot, fullCharges, storedChargeStack);
-				updatedPartialCharge -= fullCharges * worth;
-			}
+			int maxPhysicalCharge = getContainerSlotLimit(slot);
+			fullCharges = (int) Math.min(updatedPartialCharge / worth, Math.max(maxPhysicalCharge - storedCharge, 0));
+			updatedPartialCharge -= (long) fullCharges * worth;
 		}
-		setPartialCharge(containerStack, slot, updatedPartialCharge);
+		setPartialCharge(containerStack, slot, (int) updatedPartialCharge);
+		if (fullCharges > 0) {
+			ItemStack storedChargeStack = chargeStack.copy();
+			storedChargeStack.setCount(fullCharges);
+			addStoredCharge(containerStack, slot, fullCharges, storedChargeStack);
+		}
 		return acceptedCharge > 0;
 	}
 
@@ -189,13 +205,6 @@ public abstract class ChargeableItem extends ToggleableItem {
 		addStoredCharge(containerStack, slot, -chargeToExtract, null);
 	}
 
-	protected int getMigratedStoredCharge(ItemStack containerStack, int slot) {
-		if (!containerStack.has(ModDataComponents.PARTIAL_CHARGES)) {
-			migrateLegacyChargeData(containerStack);
-		}
-		return getStoredCharge(containerStack, slot);
-	}
-
 	public abstract int getStoredCharge(ItemStack containerStack, int slot);
 
 	protected boolean removeSlotWhenEmpty(int slot) {
@@ -206,31 +215,12 @@ public abstract class ChargeableItem extends ToggleableItem {
 		// noop
 	}
 
-	private void migrateLegacyChargeData(ItemStack containerStack) {
-		Map<Integer, Integer> charges = new HashMap<>();
-		int slots = createHandler(containerStack).size();
-		for (int slot = 0; slot < slots; slot++) {
-			int worth = getSlotWorth(slot);
-			int storedCharge = getStoredCharge(containerStack, slot);
-			if (storedCharge <= 0 || worth <= 1) {
-				continue;
-			}
-			int physicalCharge = storedCharge / worth;
-			extractStoredCharge(containerStack, slot, storedCharge - physicalCharge);
-			int partialCharge = storedCharge % worth;
-			if (partialCharge > 0) {
-				charges.put(slot, partialCharge);
-			}
-		}
-		setPartialCharges(containerStack, charges);
-	}
-
 	public boolean useCharge(ItemStack containerStack, int chargeToUse) {
 		return useCharge(containerStack, FIRST_SLOT, chargeToUse);
 	}
 
 	public boolean useCharge(ItemStack containerStack, int slot, int chargeToUse) {
-		int charge = getMigratedStoredCharge(containerStack, slot);
+		int charge = getStoredCharge(containerStack, slot);
 		int partialCharge = getPartialCharge(containerStack, slot);
 
 		if (partialCharge >= chargeToUse) {

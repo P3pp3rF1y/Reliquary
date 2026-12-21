@@ -80,8 +80,8 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 
 	@Override
 	protected void addMoreInformation(ItemStack staff, HolderLookup.@Nullable Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip.charges", getTotalCharge(staff, FIRE_CHARGE_SLOT));
-		tooltipBuilder.charge(this, ".tooltip.blaze", getTotalCharge(staff, BLAZE_POWDER_SLOT));
+		tooltipBuilder.charge(this, ".tooltip.charges", getFuelCount(staff, FIRE_CHARGE_SLOT));
+		tooltipBuilder.charge(this, ".tooltip.blaze", getFuelCount(staff, BLAZE_POWDER_SLOT));
 		tooltipBuilder.description(this, ".tooltip.controls");
 		if (isEnabled(staff)) {
 			tooltipBuilder.absorbActive(Items.BLAZE_POWDER.getName(new ItemStack(Items.BLAZE_POWDER)).getString() + " & "
@@ -263,7 +263,7 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 		double upperZ = z + 5D + 0.5D;
 		List<Mob> entities = player.level().getEntitiesOfClass(Mob.class, new AABB(lowerX, y, lowerZ, upperX, upperY, upperZ));
 
-		entities.stream().filter(e -> !e.is(player)).forEach(e -> {
+		entities.forEach(e -> {
 			e.igniteForSeconds(40);
 			if (!e.fireImmune()) {
 				e.hurt(player.damageSources().playerAttack(player), 4F);
@@ -276,10 +276,10 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 			return;
 		}
 
-		int freeFireChargeCapacity = Math.max(getFireChargeLimit() - getTotalCharge(staff, FIRE_CHARGE_SLOT), 0) / getFireChargeWorth();
+		int freeFireChargeCapacity = getFreeFuelCapacity(staff, FIRE_CHARGE_SLOT);
 		consumeAndCharge(staff, FIRE_CHARGE_SLOT, player, freeFireChargeCapacity, 1, 16);
 
-		int freeBlazePowderCapacity = Math.max(getBlazePowderLimit() - getTotalCharge(staff, BLAZE_POWDER_SLOT), 0) / getBlazePowderWorth();
+		int freeBlazePowderCapacity = getFreeFuelCapacity(staff, BLAZE_POWDER_SLOT);
 		consumeAndCharge(staff, BLAZE_POWDER_SLOT, player, freeBlazePowderCapacity, 1, 16);
 	}
 
@@ -385,7 +385,7 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 				continue;
 			}
 			int pointsToAdd = getBlazeAbsorbWorth();
-			if (pointsToAdd > 0 && addPartialCharge(stack, BLAZE_POWDER_SLOT, pointsToAdd, getBlazePowderLimit(), new ItemStack(Items.BLAZE_POWDER))) {
+			if (pointsToAdd > 0 && addPartialCharge(stack, BLAZE_POWDER_SLOT, pointsToAdd, new ItemStack(Items.BLAZE_POWDER))) {
 				for (int particles = 0; particles < 4; particles++) {
 					player.level().addParticle(DustParticleOptions.REDSTONE, fireball.getX(), fireball.getY(), fireball.getZ(), 0.0D, 1.0D, 1.0D);
 				}
@@ -401,7 +401,7 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 		for (LargeFireball fireball : ghastFireballs) {
 			if (fireball.getOwner() != player) {
 				int pointsToAdd = getGhastAbsorbWorth();
-				if (pointsToAdd > 0 && addPartialCharge(stack, FIRE_CHARGE_SLOT, pointsToAdd, getFireChargeLimit(), new ItemStack(Items.FIRE_CHARGE))) {
+				if (pointsToAdd > 0 && addPartialCharge(stack, FIRE_CHARGE_SLOT, pointsToAdd, new ItemStack(Items.FIRE_CHARGE))) {
 					player.level().playLocalSound(fireball.getX(), fireball.getY(), fireball.getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
 							2.6F + RandHelper.getRandomMinusOneToOne(player.level().getRandom()) * 0.8F, false);
 				}
@@ -423,9 +423,9 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 	@Override
 	protected int getContainerSlotLimit(int slot) {
 		if (slot == BLAZE_POWDER_SLOT) {
-			return getBlazePowderLimit() / getBlazePowderWorth();
+			return getBlazePowderLimit();
 		} else {
-			return getFireChargeLimit() / getFireChargeWorth();
+			return getFireChargeLimit();
 		}
 	}
 

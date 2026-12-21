@@ -15,8 +15,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +31,7 @@ public class InterdictionTorchBlock extends TorchBlock implements ICreativeTabIt
 	protected static final int TICK_RATE = 1;
 
 	public InterdictionTorchBlock(Properties properties) {
-		super(ParticleTypes.FLAME, properties.strength(0).lightLevel(value -> 15).randomTicks().sound(SoundType.WOOD).noCollision());
+		super(ParticleTypes.FLAME, properties.strength(0).lightLevel(value -> 15).randomTicks().sound(BlockSoundSets.WOOD).noCollision());
 	}
 
 	@Override

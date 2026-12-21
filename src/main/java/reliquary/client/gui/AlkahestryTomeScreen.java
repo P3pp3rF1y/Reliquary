@@ -3,8 +3,8 @@ package reliquary.client.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,16 +29,16 @@ public class AlkahestryTomeScreen extends BaseScreen<AlkahestTomeMenu> {
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		drawTitleText(guiGraphics);
 		drawTomeText(guiGraphics, font);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEX, (width - 146) / 2, (height - 179) / 2, 0, 0, 146, 179, 256, 256);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEX, ((width - 16) / 2) + 19, ((height - 179) / 2) + 148, 0, 180, 10, 10, 256, 256);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_TEX, ((width - 16) / 2) - 14, ((height - 179) / 2) + 148, 10, 180, 10, 10, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		guiGraphics.blit(GuiPipeline.TEXTURED, BOOK_TEX, (width - 146) / 2, (height - 179) / 2, 0, 0, 146, 179, 256, 256);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BOOK_TEX, ((width - 16) / 2) + 19, ((height - 179) / 2) + 148, 0, 180, 10, 10, 256, 256);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BOOK_TEX, ((width - 16) / 2) - 14, ((height - 179) / 2) + 148, 10, 180, 10, 10, 256, 256);
 
 		drawItemStack(guiGraphics, new ItemStack(ModItems.ALKAHESTRY_TOME.get()), (width - 16) / 2, ((height - 179) / 2) + 145);
 		ClientLevel level = Minecraft.getInstance().level;

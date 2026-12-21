@@ -14,13 +14,13 @@ public class DataGenerators {
 	}
 
 	public static void gatherData(GatherDataEvent.Client evt) {
-		evt.createBlockAndItemTags(ReliquaryBlockTagProvider::new,
-				(packOutput, registries, blockTagProvider) -> new ReliquaryItemTagProvider(packOutput, registries));
-		evt.createProvider(EntityTypeTagProvider::new);
-		evt.createProvider(ReliquaryFluidTagProvider::new);
-		evt.createProvider(ReliquaryLootModifierProvider::new);
-		evt.createProvider(ReliquaryModelProvider::new);
-		evt.createProvider(ReliquaryEquipmentAssetProvider::new);
-		evt.createProvider(ReliquaryEnchantmentTagsProvider::new);
+		evt.addProvider(ReliquaryBlockTagProvider::new);
+		evt.addProvider(ReliquaryItemTagProvider::new);
+		evt.addProvider(EntityTypeTagProvider::new);
+		evt.addProvider(ReliquaryFluidTagProvider::new);
+		evt.addProvider(ReliquaryLootModifierProvider::new);
+		evt.addProvider(ReliquaryModelProvider::new);
+		evt.addProvider(ReliquaryEquipmentAssetProvider::new);
+		evt.addProvider(ReliquaryEnchantmentTagsProvider::new);
 	}
 }

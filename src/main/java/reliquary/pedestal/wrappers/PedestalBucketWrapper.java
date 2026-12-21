@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import reliquary.api.IPedestal;
@@ -76,7 +76,7 @@ public class PedestalBucketWrapper implements IPedestalActionItemWrapper {
 			if (fluid != Fluids.EMPTY && blockState.getBlock() instanceof BucketPickup bucketPickup) {
 				try (Transaction tx = Transaction.openRoot()) {
 					// check if we were able to fill the fluid in some tank, otherwise try the next fluid block in queue
-					if ((pedestal.fillConnectedTank(FluidResource.of(fluid), FluidType.BUCKET_VOLUME, tx) != FluidType.BUCKET_VOLUME)) {
+					if ((pedestal.fillConnectedTank(FluidResource.of(fluid), FluidInstance.BUCKET_VOLUME, tx) != FluidInstance.BUCKET_VOLUME)) {
 						continue;
 					}
 
@@ -147,7 +147,7 @@ public class PedestalBucketWrapper implements IPedestalActionItemWrapper {
 
 		// put milk in the adjacent tanks
 		if (fakePlayer.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.MILK_BUCKET) {
-			int fluidAdded = pedestal.fillConnectedTank(FluidResource.of(NeoForgeMod.MILK.get()), FluidType.BUCKET_VOLUME);
+			int fluidAdded = pedestal.fillConnectedTank(FluidResource.of(NeoForgeMod.MILK.get()), FluidInstance.BUCKET_VOLUME);
 			// replace bucket in the pedestals with milk one if the tanks can't hold it
 			if (fluidAdded == 0) {
 				if (stack.getCount() == 1) {

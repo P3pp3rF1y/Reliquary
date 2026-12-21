@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -114,7 +114,7 @@ public class InfernalChaliceItem extends ToggleableItem {
 		if (isEnabled(stack)) {
 			if (blockState.getBlock() == Blocks.LAVA && blockState.getValue(LiquidBlock.LEVEL) == 0) {
 				try (Transaction tx = Transaction.openRoot()) {
-					if (fluidHandler.insert(FluidResource.of(Fluids.LAVA), FluidType.BUCKET_VOLUME, tx) == FluidType.BUCKET_VOLUME) {
+					if (fluidHandler.insert(FluidResource.of(Fluids.LAVA), FluidInstance.BUCKET_VOLUME, tx) == FluidInstance.BUCKET_VOLUME) {
 						level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 						Fluids.LAVA.getPickupSound().ifPresent(soundEvent -> level.playSound(player, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F));
 						tx.commit();
@@ -124,7 +124,8 @@ public class InfernalChaliceItem extends ToggleableItem {
 			}
 		} else {
 			try (Transaction tx = Transaction.openRoot()) {
-				if (!player.isCreative() && fluidHandler.extract(FluidResource.of(Fluids.LAVA), FluidType.BUCKET_VOLUME, tx) != FluidType.BUCKET_VOLUME) {
+				if (!player.isCreative()
+						&& fluidHandler.extract(FluidResource.of(Fluids.LAVA), FluidInstance.BUCKET_VOLUME, tx) != FluidInstance.BUCKET_VOLUME) {
 					return InteractionResult.PASS;
 				}
 				BlockPos adjustedPos = pos.relative(face);
@@ -153,6 +154,6 @@ public class InfernalChaliceItem extends ToggleableItem {
 
 	public static int getFluidBucketAmount(ItemStack stack) {
 		ResourceHandler<FluidResource> fluidHandler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
-		return fluidHandler != null ? fluidHandler.getAmountAsInt(0) / FluidType.BUCKET_VOLUME : 0;
+		return fluidHandler != null ? fluidHandler.getAmountAsInt(0) / FluidInstance.BUCKET_VOLUME : 0;
 	}
 }

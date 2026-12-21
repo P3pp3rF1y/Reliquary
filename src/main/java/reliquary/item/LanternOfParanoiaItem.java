@@ -24,7 +24,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -150,9 +150,9 @@ public class LanternOfParanoiaItem extends ToggleableItem {
 					float gauss = 0.5F + level.getRandom().nextFloat() / 2;
 					level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, gauss, gauss, 0.0F), pos.getX() + 0.5D, pos.getY() + 0.5D,
 							pos.getZ() + 0.5D, 0, 0, 0);
-					SoundType torchSoundType = torch.getSoundType(torchBlockState, level, pos, null);
-					level.playSound(null, pos, torchSoundType.getStepSound(), SoundSource.BLOCKS, (torchSoundType.getVolume() + 1.0F) / 2.0F,
-							torchSoundType.getPitch() * 0.8F);
+					BlockSoundSet torchSounds = torchBlockState.getSounds(level, pos, null);
+					torchSounds.stepSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS,
+							(torchSounds.volume() + 1.0F) / 2.0F, torchSounds.pitch() * 0.8F));
 					return true;
 				}
 			}

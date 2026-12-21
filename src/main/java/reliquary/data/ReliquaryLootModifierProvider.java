@@ -17,7 +17,6 @@ import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
-import reliquary.Reliquary;
 import reliquary.init.ModItems;
 
 import java.util.Optional;
@@ -27,7 +26,7 @@ public class ReliquaryLootModifierProvider extends GlobalLootModifierProvider {
 	private static final int DEFAULT_PRIORITY = 1000;
 
 	ReliquaryLootModifierProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-		super(packOutput, registries, Reliquary.MOD_ID);
+		super(packOutput, registries);
 	}
 
 	@Override

@@ -1,6 +1,5 @@
 package reliquary.entity;
 
-import com.google.common.collect.Maps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -19,14 +18,12 @@ import reliquary.network.SpawnConcussiveExplosionParticlesPayload;
 import reliquary.util.RandHelper;
 
 import java.util.List;
-import java.util.Map;
 
 public class ConcussiveExplosion extends ServerExplosion {
 	protected final Level level;
 	protected final Vec3 pos;
 	protected final Entity exploder;
 	protected float explosionSize;
-	private final Map<Player, Vec3> playerKnockbackMap;
 	private final Player shootingEntity;
 
 	public ConcussiveExplosion(ServerLevel level, @Nullable Entity entity, @Nullable Player player, Vec3 pos, float size, boolean isFlaming) {
@@ -36,7 +33,6 @@ public class ConcussiveExplosion extends ServerExplosion {
 		shootingEntity = player;
 		this.pos = pos;
 		explosionSize = size;
-		playerKnockbackMap = Maps.newHashMap();
 	}
 
 	/**
@@ -101,11 +97,6 @@ public class ConcussiveExplosion extends ServerExplosion {
 		} else {
 			level.addParticle(ParticleTypes.EXPLOSION, pos.x(), pos.y(), pos.z(), 1.0D, 0.0D, 0.0D);
 		}
-	}
-
-	@Override
-	public Map<Player, Vec3> getHitPlayers() {
-		return playerKnockbackMap;
 	}
 
 	public static class GrenadeConcussiveExplosion extends ConcussiveExplosion {

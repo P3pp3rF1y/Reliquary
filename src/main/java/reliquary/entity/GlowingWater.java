@@ -89,7 +89,8 @@ public class GlowingWater extends ThrowableProjectile implements ItemSupplier {
 			level().addParticle(itemParticleData, x, y, z, random.nextGaussian() * 0.15D, random.nextDouble() * 0.2D, random.nextGaussian() * 0.15D);
 		}
 
-		level().playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.0F, level().getRandom().nextFloat() * 0.1F + 0.9F);
+		level().playSound(null, blockPosition(), SoundEvents.GLASS.breakSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F,
+				level().getRandom().nextFloat() * 0.1F + 0.9F);
 
 		PacketDistributor.sendToPlayersTrackingEntity(this, new SpawnThrownPotionImpactParticlesPayload(Colors.get(Colors.BLUE), getX(), getY(), getZ()));
 	}

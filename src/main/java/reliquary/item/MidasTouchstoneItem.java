@@ -31,7 +31,7 @@ public class MidasTouchstoneItem extends ChargeableItem implements ICuriosItem {
 
 	@Override
 	protected void addMoreInformation(ItemStack touchstone, HolderLookup.@Nullable Provider registries, TooltipBuilder tooltipBuilder) {
-		tooltipBuilder.charge(this, ".tooltip2", getTotalGlowstoneCharge(touchstone));
+		tooltipBuilder.charge(this, ".tooltip2", getFuelCount(touchstone));
 		if (isEnabled(touchstone)) {
 			tooltipBuilder.absorbActive(Items.GLOWSTONE_DUST.getName(new ItemStack(Items.GLOWSTONE_DUST)).getString());
 		} else {
@@ -50,13 +50,8 @@ public class MidasTouchstoneItem extends ChargeableItem implements ICuriosItem {
 			return;
 		}
 
-		// TODO legacy support, remove in future
-		if (!stack.has(ModDataComponents.PARTIAL_CHARGES)) {
-			getMigratedStoredCharge(stack, FIRST_SLOT);
-		}
-
 		if (isEnabled(stack)) {
-			int freeGlowstoneCapacity = Math.max(getGlowstoneLimit() - getTotalGlowstoneCharge(stack), 0) / getGlowStoneWorth();
+			int freeGlowstoneCapacity = getFreeFuelCapacity(stack, FIRST_SLOT);
 			consumeAndCharge(stack, 0, player, freeGlowstoneCapacity, 1, 16);
 		}
 
@@ -156,7 +151,14 @@ public class MidasTouchstoneItem extends ChargeableItem implements ICuriosItem {
 
 	@Override
 	public void addStoredCharge(ItemStack containerStack, int slot, int chargeToAdd, @Nullable ItemStack chargeStack) {
-		containerStack.set(ModDataComponents.GLOWSTONE, Math.max(getGlowstoneCharge(containerStack) + chargeToAdd, 0));
+		int currentCharge = getGlowstoneCharge(containerStack);
+		int chargeToStore = chargeToAdd > 0 ? Math.min(chargeToAdd, Math.max(getContainerSlotLimit(containerStack, slot) - currentCharge, 0)) : chargeToAdd;
+		containerStack.set(ModDataComponents.GLOWSTONE, Math.max(currentCharge + chargeToStore, 0));
+	}
+
+	@Override
+	protected int getContainerSlotLimit(int slot) {
+		return getGlowstoneLimit();
 	}
 
 	@Override

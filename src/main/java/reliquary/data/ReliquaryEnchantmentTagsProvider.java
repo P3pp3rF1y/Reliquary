@@ -5,13 +5,12 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EnchantmentTagsProvider;
 import net.minecraft.tags.EnchantmentTags;
 import net.neoforged.neoforge.common.Tags;
-import reliquary.Reliquary;
 
 import java.util.concurrent.CompletableFuture;
 
 public class ReliquaryEnchantmentTagsProvider extends EnchantmentTagsProvider {
 	public ReliquaryEnchantmentTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-		super(packOutput, registries, Reliquary.MOD_ID);
+		super(packOutput, registries);
 	}
 
 	@Override

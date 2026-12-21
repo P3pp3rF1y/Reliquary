@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class ReliquaryItemTagProvider extends ItemTagsProvider {
 	ReliquaryItemTagProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-		super(packOutput, registries, Reliquary.MOD_ID);
+		super(packOutput, registries);
 	}
 
 	@Override

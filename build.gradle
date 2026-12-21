@@ -10,7 +10,7 @@ plugins {
 }
 
 def sharedCodeQualityScript = file('../gradle/code-quality.gradle')
-apply from: sharedCodeQualityScript.exists() ? sharedCodeQualityScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.3/gradle/code-quality.gradle'
+apply from: sharedCodeQualityScript.exists() ? sharedCodeQualityScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.4/gradle/code-quality.gradle'
 
 idea {
     module {
@@ -20,7 +20,7 @@ idea {
 }
 
 def sharedSpotlessScript = file('../gradle/spotless.gradle')
-apply from: sharedSpotlessScript.exists() ? sharedSpotlessScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.3/gradle/spotless.gradle'
+apply from: sharedSpotlessScript.exists() ? sharedSpotlessScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.4/gradle/spotless.gradle'
 
 version = "${project.minecraft_version}-${project.mod_version}.${getBuildNumber()}${getStable()}"
 group = mod_group_id
@@ -51,6 +51,12 @@ repositories {
         url "https://www.cursemaven.com"
         content {
             includeGroup "curse.maven"
+        }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup "maven.modrinth"
         }
     }
     maven {
@@ -122,6 +128,8 @@ configurations {
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.13.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.13.4'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.13.4'
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
@@ -129,7 +137,7 @@ dependencies {
 //    localRuntime "mezz.jei:jei-${jei_mc_version}:${jei_version}"
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 //    localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    compileOnly "curse.maven:jade-324717:${jade_cf_file_id}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
     // Jade runtime is provided by the workspace when testing optional integrations.
 //    compileOnly "io.wispforest:accessories-neoforge:${accessories_version}"
 }

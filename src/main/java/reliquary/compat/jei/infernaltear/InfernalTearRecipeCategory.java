@@ -11,7 +11,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -94,6 +94,6 @@ public class InfernalTearRecipeCategory extends AbstractRecipeCategory<InfernalT
 		int height = (int) (maxV - minV);
 		int x = 0;
 		int y = background.getHeight() - 5;
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUNDS_TEXTURE, x, y, minU, minV, width, height, 256, 256);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUNDS_TEXTURE, x, y, minU, minV, width, height, 256, 256);
 	}
 }

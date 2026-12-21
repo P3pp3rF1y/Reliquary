@@ -51,7 +51,7 @@ public class ReliquaryModelProvider extends ModelProvider {
 	private final Set<Item> itemsWithGeneratedModels = new HashSet<>();
 
 	public ReliquaryModelProvider(PackOutput output) {
-		super(output, Reliquary.MOD_ID);
+		super(output);
 	}
 
 	@Override

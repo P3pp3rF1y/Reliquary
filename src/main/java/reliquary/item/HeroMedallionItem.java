@@ -40,7 +40,7 @@ import java.util.List;
 
 public class HeroMedallionItem extends ToggleableItem implements IPedestalActionItem, IScrollableItem, ICuriosItem {
 	public HeroMedallionItem(Properties properties) {
-		super(properties.durability(0).setNoCombineRepair().rarity(Rarity.EPIC));
+		super(properties.stacksTo(1).setNoCombineRepair().rarity(Rarity.EPIC));
 	}
 
 	@Override

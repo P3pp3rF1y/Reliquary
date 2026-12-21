@@ -1,6 +1,8 @@
 package reliquary.init;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -9,7 +11,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -49,8 +51,7 @@ import java.util.function.Supplier;
 
 public class ModItems {
 	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Reliquary.MOD_ID);
-	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB.identifier(),
-			Reliquary.MOD_ID);
+	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Reliquary.MOD_ID);
 	private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(BuiltInRegistries.MENU, Reliquary.MOD_ID);
 	private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(BuiltInRegistries.RECIPE_TYPE,
 			Reliquary.MOD_ID);
@@ -58,8 +59,8 @@ public class ModItems {
 			Reliquary.MOD_ID);
 	private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER,
 			Reliquary.MOD_ID);
-	public static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITION_TYPES = DeferredRegister
-			.create(Registries.LOOT_CONDITION_TYPE.identifier(), Reliquary.MOD_ID);
+	public static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE,
+			Reliquary.MOD_ID);
 	public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister
 			.create(NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Reliquary.MOD_ID);
 	public static final DeferredHolder<Item, AlkahestryTomeItem> ALKAHESTRY_TOME = ITEMS.registerItem("alkahestry_tome", AlkahestryTomeItem::new);
@@ -176,10 +177,10 @@ public class ModItems {
 	public static final Supplier<Item> XP_BUCKET = ITEMS.registerItem("xp_bucket",
 			properties -> new BucketItem(ModFluids.XP_STILL.get(), properties.stacksTo(1)));
 
-	public static final Supplier<MenuType<AlkahestTomeMenu>> ALKAHESTRY_TOME_MENU_TYPE = MENU_TYPES.register("alkahestry_tome",
+	public static final DeferredHolder<MenuType<?>, MenuType<AlkahestTomeMenu>> ALKAHESTRY_TOME_MENU_TYPE = MENU_TYPES.register("alkahestry_tome",
 			() -> IMenuTypeExtension.create((windowId, inv, data) -> AlkahestTomeMenu.fromBuffer(windowId)));
 
-	public static final Supplier<MenuType<MobCharmBeltMenu>> MOB_CHAR_BELT_MENU_TYPE = MENU_TYPES.register("mob_char_belt",
+	public static final DeferredHolder<MenuType<?>, MenuType<MobCharmBeltMenu>> MOB_CHAR_BELT_MENU_TYPE = MENU_TYPES.register("mob_char_belt",
 			() -> IMenuTypeExtension.create(MobCharmBeltMenu::fromBuffer));
 
 	public static final Supplier<MapCodec<AlkahestryEnabledCondition>> ALKAHESTRY_ENABLED_CONDITION = CONDITION_CODECS.register("alkahestry_enabled",
@@ -237,16 +238,21 @@ public class ModItems {
 				output.accept(new ItemStack(XP_BUCKET.get()));
 			}).build());
 
-	public static void registerDispenseBehaviors() {
+	private static void registerDispenseBehaviors(ModifyDefaultComponentsEvent event) {
 		if (!Config.COMMON.disable.disablePotions.get()) {
-			DispenserBlock.registerProjectileBehavior(SPLASH_POTION.get());
-			DispenserBlock.registerProjectileBehavior(LINGERING_POTION.get());
-			DispenserBlock.registerProjectileBehavior(APHRODITE_POTION.get());
-			DispenserBlock.registerProjectileBehavior(FERTILE_POTION.get());
-			DispenserBlock.registerProjectileBehavior(TIPPED_ARROW.get());
+			registerProjectileBehavior(event, SPLASH_POTION.get());
+			registerProjectileBehavior(event, LINGERING_POTION.get());
+			registerProjectileBehavior(event, APHRODITE_POTION.get());
+			registerProjectileBehavior(event, FERTILE_POTION.get());
+			registerProjectileBehavior(event, TIPPED_ARROW.get());
 		}
-		DispenserBlock.registerProjectileBehavior(GLOWING_WATER.get());
-		DispenserBlock.registerProjectileBehavior(HOLY_HAND_GRENADE.get());
+		registerProjectileBehavior(event, GLOWING_WATER.get());
+		registerProjectileBehavior(event, HOLY_HAND_GRENADE.get());
+	}
+
+	private static void registerProjectileBehavior(ModifyDefaultComponentsEvent event, Item item) {
+		event.modify(item, (components, registries, ignored) -> components.set(DataComponents.DISPENSE_BEHAVIOR,
+				registries.getOrThrow(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
 	}
 
 	public static void registerHandgunMagazines() {
@@ -273,6 +279,7 @@ public class ModItems {
 		CREATIVE_MODE_TABS.register(modBus);
 		ATTACHMENT_TYPES.register(modBus);
 		modBus.addListener(ModItems::registerCapabilities);
+		modBus.addListener(ModItems::registerDispenseBehaviors);
 		NeoForge.EVENT_BUS.addListener(ModItems::onResourceReload);
 
 		if (FMLEnvironment.getDist().isClient()) {

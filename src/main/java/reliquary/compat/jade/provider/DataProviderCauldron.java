@@ -7,8 +7,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import reliquary.Reliquary;
 import reliquary.block.ApothecaryCauldronBlock;
 import reliquary.block.tile.ApothecaryCauldronBlockEntity;
@@ -69,7 +69,7 @@ public class DataProviderCauldron extends CachedComponentProvider {
 		}
 		lines.add(ingredients1);
 
-		FluidStack fluidPlaceHolder = new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME * cauldron.getLiquidLevel() / 3);
+		FluidStack fluidPlaceHolder = new FluidStack(Fluids.WATER, FluidInstance.BUCKET_VOLUME * cauldron.getLiquidLevel() / 3);
 		Component potionType;
 		if (cauldron.hasDragonBreath()) {
 			potionType = Component.translatable("waila.reliquary.cauldron.lingering");
@@ -78,7 +78,7 @@ public class DataProviderCauldron extends CachedComponentProvider {
 		} else {
 			potionType = Component.translatable("waila.reliquary.cauldron.potion");
 		}
-		lines.add(createTank(fluidPlaceHolder, FluidType.BUCKET_VOLUME, potionType));
+		lines.add(createTank(fluidPlaceHolder, FluidInstance.BUCKET_VOLUME, potionType));
 
 		List<Component> components = new ArrayList<>();
 		TooltipBuilder.of(components::add, Item.TooltipContext.of(cauldron.getLevel()))

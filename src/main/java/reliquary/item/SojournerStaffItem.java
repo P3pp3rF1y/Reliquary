@@ -104,7 +104,7 @@ public class SojournerStaffItem extends ChargeableItem implements IScrollableIte
 	private int getCurrentTorchIndex(ItemStack stack, int slots) {
 		int currentIndex = getCurrentTorchIndex(stack);
 		if (currentIndex < TORCH_SLOT || currentIndex >= slots) {
-			currentIndex = Mth.clamp(currentIndex, TORCH_SLOT, slots - 1);
+			currentIndex = Math.clamp(currentIndex, TORCH_SLOT, slots - 1);
 			stack.set(ModDataComponents.TORCH_INDEX, (byte) currentIndex);
 		}
 		return currentIndex;

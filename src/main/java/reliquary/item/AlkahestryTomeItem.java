@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -27,18 +28,26 @@ import reliquary.util.TooltipBuilder;
 
 public class AlkahestryTomeItem extends ChargeableItem {
 	public AlkahestryTomeItem(Properties properties) {
-		super(properties.setNoCombineRepair().rarity(Rarity.EPIC).stacksTo(1).durability(10).component(DataComponents.REPAIR_COST, Integer.MAX_VALUE),
+		super(properties.setNoCombineRepair().rarity(Rarity.EPIC).stacksTo(1).component(DataComponents.REPAIR_COST, Integer.MAX_VALUE),
 				Config.COMMON.disable.disableAlkahestry);
 	}
 
 	@Override
-	public int getMaxDamage(ItemStack stack) {
-		return getChargeLimit() + 1;
+	public boolean isBarVisible(ItemStack stack) {
+		return getCharge(stack) < getChargeLimit() + 1;
 	}
 
 	@Override
-	public int getDamage(ItemStack stack) {
-		return getMaxDamage(stack) - getCharge(stack);
+	public int getBarWidth(ItemStack stack) {
+		int barCapacity = getChargeLimit() + 1;
+		return Math.clamp(Math.round(13.0F - (barCapacity - getCharge(stack)) * 13.0F / barCapacity), 0, 13);
+	}
+
+	@Override
+	public int getBarColor(ItemStack stack) {
+		int barCapacity = getChargeLimit() + 1;
+		float chargePercentage = Math.max(0.0F, (float) getCharge(stack) / barCapacity);
+		return Mth.hsvToRgb(chargePercentage / 3.0F, 1.0F, 1.0F);
 	}
 
 	@Override

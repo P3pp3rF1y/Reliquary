@@ -3,8 +3,11 @@ package reliquary.handler;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -17,9 +20,11 @@ import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.locale.Language;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Avatar;
@@ -34,14 +39,15 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import reliquary.Reliquary;
 import reliquary.client.color.item.CharmTintSources;
 import reliquary.client.gui.components.Box;
@@ -112,16 +118,16 @@ public class ClientEventHandler {
 
 		modBus.addListener(ClientEventHandler::registerKeyMappings);
 		modBus.addListener(ClientEventHandler::loadComplete);
-		modBus.addListener(ModParticles.ProviderHandler::registerProviders);
-		modBus.addListener(ClientEventHandler::registerEntityRenderers);
+		ModParticles.ProviderHandler.registerProviders(modBus);
+		registerEntityRenderers(modBus);
 		modBus.addListener(ClientEventHandler::registerLayer);
 		modBus.addListener(ModBlockColors::registerBlockColors);
 		modBus.addListener(ClientEventHandler::registerOverlay);
 		modBus.addListener(ClientEventHandler::registerWitchHatClientExtension);
 		modBus.addListener(ClientEventHandler::registerFluidModels);
-		modBus.addListener(ClientEventHandler::registerVoidTearItemModel);
-		modBus.addListener(ClientEventHandler::registerConditionalItemModelProperties);
-		modBus.addListener(ClientEventHandler::registerTintSources);
+		registerVoidTearItemModel(modBus);
+		registerConditionalItemModelProperties(modBus);
+		registerTintSources(modBus);
 		modBus.addListener(ClientEventHandler::registerMovingStorageRenderStateModifiers);
 
 		IEventBus eventBus = NeoForge.EVENT_BUS;
@@ -141,13 +147,17 @@ public class ClientEventHandler {
 		InfernalTearValueHelper.clearClientItemExperiences();
 	}
 
-	private static void registerTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-		event.register(Reliquary.getIdentifier("charm_main_tint"), CharmTintSources.Main.MAP_CODEC);
-		event.register(Reliquary.getIdentifier("charm_accent_tint"), CharmTintSources.Accent.MAP_CODEC);
+	private static void registerTintSources(IEventBus modBus) {
+		DeferredRegister<MapCodec<? extends ItemTintSource>> tintSources = DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, Reliquary.MOD_ID);
+		tintSources.register("charm_main_tint", () -> CharmTintSources.Main.MAP_CODEC);
+		tintSources.register("charm_accent_tint", () -> CharmTintSources.Accent.MAP_CODEC);
+		tintSources.register(modBus);
 	}
 
-	private static void registerVoidTearItemModel(RegisterItemModelsEvent event) {
-		event.register(Reliquary.getIdentifier("void_tear"), VoidTearItemModel.Unbaked.MAP_CODEC);
+	private static void registerVoidTearItemModel(IEventBus modBus) {
+		DeferredRegister<MapCodec<? extends ItemModel.Unbaked>> itemModels = DeferredRegister.create(ClientRegistries.ITEM_MODEL_TYPE, Reliquary.MOD_ID);
+		itemModels.register("void_tear", () -> VoidTearItemModel.Unbaked.MAP_CODEC);
+		itemModels.register(modBus);
 	}
 
 	private static void registerMovingStorageRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
@@ -174,8 +184,8 @@ public class ClientEventHandler {
 
 	private static final List<Pair<Component, HUDPosition>> hudComponents = Lists.newArrayList();
 
-	private static void registerOverlay(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.HOTBAR, Reliquary.getIdentifier("reliquary_hud"), (guiGraphics, deltaTracker) -> {
+	private static void registerOverlay(RegisterHudLayersEvent event) {
+		event.registerAbove(VanillaHudLayers.HOTBAR, Reliquary.getIdentifier("reliquary_hud"), guiGraphics -> {
 			if (hudComponents.isEmpty()) {
 				initHUDComponents();
 			}
@@ -212,11 +222,13 @@ public class ClientEventHandler {
 
 		hudComponents.add(Pair.of(
 				new ChargeableItemInfoPane(ModItems.DESTRUCTION_CATALYST.get(), Config.CLIENT.hudPositions.destructionCatalyst.get(),
-						new ItemStack(Items.GUNPOWDER), stack -> ((DestructionCatalystItem) stack.getItem()).getTotalCharge(stack)),
+						new ItemStack(Items.GUNPOWDER), stack -> ((DestructionCatalystItem) stack.getItem()).getFuelCount(stack)),
 				Config.CLIENT.hudPositions.destructionCatalyst.get()));
 
-		hudComponents.add(Pair.of(new ChargeableItemInfoPane(ModItems.MIDAS_TOUCHSTONE.get(), Config.CLIENT.hudPositions.midasTouchstone.get(),
-				new ItemStack(Items.GLOWSTONE_DUST), MidasTouchstoneItem::getTotalGlowstoneCharge), Config.CLIENT.hudPositions.midasTouchstone.get()));
+		hudComponents.add(Pair.of(
+				new ChargeableItemInfoPane(ModItems.MIDAS_TOUCHSTONE.get(), Config.CLIENT.hudPositions.midasTouchstone.get(),
+						new ItemStack(Items.GLOWSTONE_DUST), stack -> ModItems.MIDAS_TOUCHSTONE.get().getFuelCount(stack)),
+				Config.CLIENT.hudPositions.midasTouchstone.get()));
 
 		hudComponents
 				.add(Pair.of(
@@ -226,21 +238,22 @@ public class ClientEventHandler {
 
 		hudComponents.add(
 				Pair.of(new ChargeableItemInfoPane(ModItems.ICE_MAGUS_ROD.get(), Config.CLIENT.hudPositions.iceMagusRod.get(), new ItemStack(Items.SNOWBALL),
-						stack -> ((IceMagusRodItem) stack.getItem()).getTotalCharge(stack)), Config.CLIENT.hudPositions.iceMagusRod.get()));
+						stack -> ((IceMagusRodItem) stack.getItem()).getFuelCount(stack)), Config.CLIENT.hudPositions.iceMagusRod.get()));
 
 		hudComponents.add(
 				Pair.of(new ChargeableItemInfoPane(ModItems.GLACIAL_STAFF.get(), Config.CLIENT.hudPositions.glacialStaff.get(), new ItemStack(Items.SNOWBALL),
-						stack -> ((GlacialStaffItem) stack.getItem()).getTotalCharge(stack)), Config.CLIENT.hudPositions.glacialStaff.get()));
+						stack -> ((GlacialStaffItem) stack.getItem()).getFuelCount(stack)), Config.CLIENT.hudPositions.glacialStaff.get()));
 
-		hudComponents.add(Pair.of(new ChargeableItemInfoPane(ModItems.ENDER_STAFF.get(), Config.CLIENT.hudPositions.enderStaff.get(),
-				is -> ModItems.ENDER_STAFF.get().getMode(is).getSerializedName(),
-				Map.of(EnderStaffItem.Mode.CAST.getSerializedName(),
-						new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(Items.ENDER_PEARL), is -> ModItems.ENDER_STAFF.get().getTotalCharge(is)),
-						EnderStaffItem.Mode.NODE_WARP.getSerializedName(),
-						new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(ModBlocks.WRAITH_NODE.get()),
-								is -> ModItems.ENDER_STAFF.get().getTotalCharge(is)),
-						EnderStaffItem.Mode.LONG_CAST.getSerializedName(),
-						new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(Items.ENDER_EYE), is -> ModItems.ENDER_STAFF.get().getTotalCharge(is)))),
+		hudComponents.add(Pair.of(
+				new ChargeableItemInfoPane(ModItems.ENDER_STAFF.get(), Config.CLIENT.hudPositions.enderStaff.get(),
+						is -> ModItems.ENDER_STAFF.get().getMode(is).getSerializedName(),
+						Map.of(EnderStaffItem.Mode.CAST.getSerializedName(),
+								new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(Items.ENDER_PEARL), is -> ModItems.ENDER_STAFF.get().getFuelCount(is)),
+								EnderStaffItem.Mode.NODE_WARP.getSerializedName(),
+								new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(ModBlocks.WRAITH_NODE.get()),
+										is -> ModItems.ENDER_STAFF.get().getFuelCount(is)),
+								EnderStaffItem.Mode.LONG_CAST.getSerializedName(),
+								new ChargePane(ModItems.ENDER_STAFF.get(), new ItemStack(Items.ENDER_EYE), is -> ModItems.ENDER_STAFF.get().getFuelCount(is)))),
 				Config.CLIENT.hudPositions.enderStaff.get()));
 
 		hudComponents.add(Pair.of(
@@ -248,20 +261,20 @@ public class ClientEventHandler {
 						is -> ModItems.PYROMANCER_STAFF.get().getMode(is).getSerializedName(),
 						Map.of(PyromancerStaffItem.Mode.BLAZE.getSerializedName(),
 								new ChargePane(ModItems.PYROMANCER_STAFF.get(), new ItemStack(Items.BLAZE_POWDER),
-										staff -> ModItems.PYROMANCER_STAFF.get().getTotalCharge(staff, PyromancerStaffItem.BLAZE_POWDER_SLOT)),
+										staff -> ModItems.PYROMANCER_STAFF.get().getFuelCount(staff, PyromancerStaffItem.BLAZE_POWDER_SLOT)),
 								PyromancerStaffItem.Mode.FIRE_CHARGE.getSerializedName(),
 								new ChargePane(ModItems.PYROMANCER_STAFF.get(), new ItemStack(Items.FIRE_CHARGE),
-										staff -> ModItems.PYROMANCER_STAFF.get().getTotalCharge(staff, PyromancerStaffItem.FIRE_CHARGE_SLOT)),
+										staff -> ModItems.PYROMANCER_STAFF.get().getFuelCount(staff, PyromancerStaffItem.FIRE_CHARGE_SLOT)),
 								PyromancerStaffItem.Mode.ERUPTION.getSerializedName(),
 								Box.createVertical(Box.Alignment.RIGHT, new TextPane("ERUPT"),
 										new ChargePane(ModItems.PYROMANCER_STAFF.get(), new ItemStack(Items.BLAZE_POWDER),
-												staff -> ModItems.PYROMANCER_STAFF.get().getTotalCharge(staff, PyromancerStaffItem.BLAZE_POWDER_SLOT))),
+												staff -> ModItems.PYROMANCER_STAFF.get().getFuelCount(staff, PyromancerStaffItem.BLAZE_POWDER_SLOT))),
 								PyromancerStaffItem.Mode.FLINT_AND_STEEL.getSerializedName(), new ItemStackPane(Items.FLINT_AND_STEEL))),
 				Config.CLIENT.hudPositions.pyromancerStaff.get()));
 
 		ChargePane rendingGaleFeatherPane = new ChargePane(ModItems.RENDING_GALE.get(), new ItemStack(Items.FEATHER), is -> {
 			LocalPlayer player = Minecraft.getInstance().player;
-			return player == null ? 0 : ModItems.RENDING_GALE.get().getMigratedFeatherCount(is);
+			return player == null ? 0 : ModItems.RENDING_GALE.get().getFuelCount(is);
 		});
 		hudComponents.add(Pair.of(new ChargeableItemInfoPane(ModItems.RENDING_GALE.get(), Config.CLIENT.hudPositions.rendingGale.get(),
 				is -> ModItems.RENDING_GALE.get().getMode(is).getSerializedName(),
@@ -298,16 +311,18 @@ public class ClientEventHandler {
 					}
 				}, Config.CLIENT.hudPositions.voidTear.get()));
 
-		hudComponents.add(Pair.of(
-				new ChargeableItemInfoPane(ModItems.HARVEST_ROD.get(), Config.CLIENT.hudPositions.harvestRod.get(),
-						is -> ModItems.HARVEST_ROD.get().getMode(is).getSerializedName(),
-						Map.of(HarvestRodItem.Mode.BONE_MEAL.getSerializedName(),
-								new ChargePane(ModItems.HARVEST_ROD.get(), new ItemStack(Items.BONE_MEAL),
-										is -> ModItems.HARVEST_ROD.get().getBoneMealCharge(is)),
-								HarvestRodItem.Mode.HOE.getSerializedName(), new ItemStackPane(Items.WOODEN_HOE), ChargeableItemInfoPane.DYNAMIC_PANE,
-								new DynamicChargePane(ModItems.HARVEST_ROD.get(), is -> ModItems.HARVEST_ROD.get().getCurrentPlantable(is),
-										is -> ModItems.HARVEST_ROD.get().getPlantableQuantity(is, ModItems.HARVEST_ROD.get().getCurrentPlantableSlot(is))))),
-				Config.CLIENT.hudPositions.harvestRod.get()));
+		hudComponents
+				.add(Pair.of(
+						new ChargeableItemInfoPane(ModItems.HARVEST_ROD.get(), Config.CLIENT.hudPositions.harvestRod.get(),
+								is -> ModItems.HARVEST_ROD.get().getMode(is).getSerializedName(),
+								Map.of(HarvestRodItem.Mode.BONE_MEAL.getSerializedName(),
+										new ChargePane(ModItems.HARVEST_ROD.get(), new ItemStack(Items.BONE_MEAL),
+												is -> ModItems.HARVEST_ROD.get().getFuelCount(is, HarvestRodItem.BONEMEAL_SLOT)),
+										HarvestRodItem.Mode.HOE.getSerializedName(), new ItemStackPane(Items.WOODEN_HOE), ChargeableItemInfoPane.DYNAMIC_PANE,
+										new DynamicChargePane(ModItems.HARVEST_ROD.get(), is -> ModItems.HARVEST_ROD.get().getCurrentPlantable(is),
+												is -> ModItems.HARVEST_ROD.get().getPlantableQuantity(is,
+														ModItems.HARVEST_ROD.get().getCurrentPlantableSlot(is))))),
+						Config.CLIENT.hudPositions.harvestRod.get()));
 
 		hudComponents.add(Pair.of(new ChargeableItemInfoPane(ModItems.SOJOURNER_STAFF.get(), Config.CLIENT.hudPositions.sojournerStaff.get(),
 				is -> ChargeableItemInfoPane.DYNAMIC_PANE,
@@ -325,35 +340,42 @@ public class ClientEventHandler {
 		hudComponents.add(Pair.of(new CharmPane(), Config.CLIENT.hudPositions.mobCharm.get()));
 	}
 
-	private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerBlockEntityRenderer(ModBlocks.APOTHECARY_MORTAR_TILE_TYPE.get(), ApothecaryMortarRenderer::new);
-		event.registerBlockEntityRenderer(ModBlocks.PEDESTAL_TILE_TYPE.get(), PedestalRenderer::new);
-		event.registerBlockEntityRenderer(ModBlocks.PASSIVE_PEDESTAL_TILE_TYPE.get(), PassivePedestalRenderer::new);
+	private static void registerEntityRenderers(IEventBus modBus) {
+		DependentDeferredRegister.BlockEntityRenderers blockEntityRenderers = DependentDeferredRegister.createBlockEntityRenderers(Reliquary.MOD_ID);
+		blockEntityRenderers.registerRenderer(ModBlocks.APOTHECARY_MORTAR_TILE_TYPE, ApothecaryMortarRenderer::new);
+		blockEntityRenderers.registerRenderer(ModBlocks.PEDESTAL_TILE_TYPE, PedestalRenderer::new);
+		blockEntityRenderers.registerRenderer(ModBlocks.PASSIVE_PEDESTAL_TILE_TYPE, PassivePedestalRenderer::new);
+		blockEntityRenderers.register(modBus);
 
-		event.registerEntityRenderer(ModEntities.LYSSA_HOOK.get(), FishingHookRenderer::new);
-		event.registerEntityRenderer(ModEntities.BLAZE_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.BLAZE));
-		event.registerEntityRenderer(ModEntities.BUSTER_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.BUSTER));
-		event.registerEntityRenderer(ModEntities.CONCUSSIVE_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.CONCUSSIVE));
-		event.registerEntityRenderer(ModEntities.ENDER_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.ENDER));
-		event.registerEntityRenderer(ModEntities.EXORCISM_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.EXORCISM));
-		event.registerEntityRenderer(ModEntities.NEUTRAL_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.NEUTRAL));
-		event.registerEntityRenderer(ModEntities.SEEKER_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.SEEKER));
-		event.registerEntityRenderer(ModEntities.SAND_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.SAND));
-		event.registerEntityRenderer(ModEntities.STORM_SHOT.get(), context -> new ShotRenderer<>(context, ClientReference.STORM));
-		event.registerEntityRenderer(ModEntities.TIPPED_ARROW.get(), TippedArrowRenderer::new);
-		event.registerEntityRenderer(ModEntities.GLOWING_WATER.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.APHRODITE_POTION.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.FERTILE_POTION.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.HOLY_HAND_GRENADE.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.KRAKEN_SLIME.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.SPECIAL_SNOWBALL.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.ENDER_STAFF_PROJECTILE.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(ModEntities.THROWN_POTION.get(), ThrownItemRenderer::new);
+		DependentDeferredRegister.EntityRenderers entityRenderers = DependentDeferredRegister.createEntityRenderers(Reliquary.MOD_ID);
+		entityRenderers.registerRenderer(ModEntities.LYSSA_HOOK, FishingHookRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.BLAZE_SHOT, context -> new ShotRenderer<>(context, ClientReference.BLAZE));
+		entityRenderers.registerRenderer(ModEntities.BUSTER_SHOT, context -> new ShotRenderer<>(context, ClientReference.BUSTER));
+		entityRenderers.registerRenderer(ModEntities.CONCUSSIVE_SHOT, context -> new ShotRenderer<>(context, ClientReference.CONCUSSIVE));
+		entityRenderers.registerRenderer(ModEntities.ENDER_SHOT, context -> new ShotRenderer<>(context, ClientReference.ENDER));
+		entityRenderers.registerRenderer(ModEntities.EXORCISM_SHOT, context -> new ShotRenderer<>(context, ClientReference.EXORCISM));
+		entityRenderers.registerRenderer(ModEntities.NEUTRAL_SHOT, context -> new ShotRenderer<>(context, ClientReference.NEUTRAL));
+		entityRenderers.registerRenderer(ModEntities.SEEKER_SHOT, context -> new ShotRenderer<>(context, ClientReference.SEEKER));
+		entityRenderers.registerRenderer(ModEntities.SAND_SHOT, context -> new ShotRenderer<>(context, ClientReference.SAND));
+		entityRenderers.registerRenderer(ModEntities.STORM_SHOT, context -> new ShotRenderer<>(context, ClientReference.STORM));
+		entityRenderers.registerRenderer(ModEntities.TIPPED_ARROW, TippedArrowRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.GLOWING_WATER, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.APHRODITE_POTION, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.FERTILE_POTION, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.HOLY_HAND_GRENADE, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.KRAKEN_SLIME, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.SPECIAL_SNOWBALL, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.ENDER_STAFF_PROJECTILE, ThrownItemRenderer::new);
+		entityRenderers.registerRenderer(ModEntities.THROWN_POTION, ThrownItemRenderer::new);
+		entityRenderers.register(modBus);
 	}
 
-	private static void registerConditionalItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
-		event.register(Reliquary.getIdentifier("lyssa_rod_cast"), LyssaRodCast.MAP_CODEC);
-		event.register(Reliquary.getIdentifier("infernal_tear_empty"), InfernalTearEmpty.MAP_CODEC);
+	private static void registerConditionalItemModelProperties(IEventBus modBus) {
+		DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> properties = DeferredRegister
+				.create(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, Reliquary.MOD_ID);
+		properties.register("lyssa_rod_cast", () -> LyssaRodCast.MAP_CODEC);
+		properties.register("infernal_tear_empty", () -> InfernalTearEmpty.MAP_CODEC);
+		properties.register(modBus);
 	}
 
 	private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -383,24 +405,10 @@ public class ClientEventHandler {
 			}
 		}, ModItems.WITCH_HAT.get());
 
-		event.registerFluidType(new IClientFluidTypeExtensions() {
-			private static final Identifier XP_STILL_TEXTURE = Identifier.fromNamespaceAndPath(Reliquary.MOD_ID, "block/xp_still");
-			private static final Identifier XP_FLOWING_TEXTURE = Identifier.fromNamespaceAndPath(Reliquary.MOD_ID, "block/xp_flowing");
-
-			public Identifier getStillTexture() {
-				return XP_STILL_TEXTURE;
-			}
-
-			public Identifier getFlowingTexture() {
-				return XP_FLOWING_TEXTURE;
-			}
-		}, ModFluids.EXPERIENCE_FLUID_TYPE.get());
 	}
 
 	private static void registerFluidModels(RegisterFluidModelsEvent event) {
-		event.register(new FluidModel.Unbaked(
-				new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath(Reliquary.MOD_ID, "block/xp_still")),
-				new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath(Reliquary.MOD_ID, "block/xp_flowing")), null, null),
-				ModFluids.XP_STILL.get(), ModFluids.XP_FLOWING.get());
+		event.register(ModFluids.XP_STILL.get(), new FluidModel.Unbaked(new Material(Reliquary.getIdentifier("block/xp_still")),
+				new Material(Reliquary.getIdentifier("block/xp_flowing")), null, null, null));
 	}
 }

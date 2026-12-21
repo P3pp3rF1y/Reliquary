@@ -190,9 +190,7 @@ public class ShearsOfWinterItem extends ShearsItem implements ICreativeTabItemGe
 			if (probabilityFactor > 0 && player.level().getRandom().nextInt(probabilityFactor) != 0) {
 				continue;
 			}
-			if (!e.is(player)) {
-				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 120, 1));
-			}
+			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 120, 1));
 			if (e instanceof IShearable) {
 				shearEntity(stack, player, rand, e);
 			}

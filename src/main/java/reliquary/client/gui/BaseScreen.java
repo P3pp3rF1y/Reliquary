@@ -33,8 +33,4 @@ abstract class BaseScreen<T extends AbstractContainerMenu> extends AbstractConta
 		guiGraphics.itemDecorations(font, stack, x, y, null);
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-	}
 }

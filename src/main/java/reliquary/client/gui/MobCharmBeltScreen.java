@@ -1,7 +1,7 @@
 package reliquary.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,6 +18,7 @@ public class MobCharmBeltScreen extends BaseScreen<MobCharmBeltMenu> {
 	private static final int HEIGHT = 221;
 
 	private final ItemStack belt;
+	private int laidOutCharmCount = -1;
 
 	public MobCharmBeltScreen(MobCharmBeltMenu container, Inventory playerInventory, Component title) {
 		super(container, playerInventory, title);
@@ -25,29 +26,30 @@ public class MobCharmBeltScreen extends BaseScreen<MobCharmBeltMenu> {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
 		extractTransparentBackground(guiGraphics);
 		int i = leftPos;
 		int j = topPos;
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BELT_TEX, i, j - 27, 0, 0, WIDTH, HEIGHT, 256, 256);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BELT_TEX, i, j - 27, 0, 0, WIDTH, HEIGHT, 256, 256);
 
 		int centerX = i + 88;
 		int centerY = j + 40;
 
 		updateMobCharmSlots(guiGraphics, centerX, centerY);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BELT_ITEM_TEX, centerX - 26, centerY - 26, 0, 0, 48, 48, 48, 48);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BELT_ITEM_TEX, centerX - 26, centerY - 26, 0, 0, 48, 48, 48, 48);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		// noop - to prevent name of inventory being rendered
 	}
 
 	private void updateMobCharmSlots(GuiGraphicsExtractor guiGraphics, int centerX, int centerY) {
 		int slots = ModItems.MOB_CHARM_BELT.get().getCharmCount(belt);
 		slots = Math.min(slots, menu.getCharmSlotCount() - 1);
+		boolean layoutChanged = slots != laidOutCharmCount;
 
 		double radius = 44.0;
 
@@ -63,17 +65,26 @@ public class MobCharmBeltScreen extends BaseScreen<MobCharmBeltMenu> {
 			int x = centerX - offsetX - 8;
 			int y = centerY - offsetY - 8;
 
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BELT_TEX, x, y, 176, 0, 16, 16, 256, 256);
+			guiGraphics.blit(GuiPipeline.TEXTURED, BELT_TEX, x, y, 176, 0, 16, 16, 256, 256);
 
-			menu.slots.get(i - 1).x = x - centerX + 88;
-			menu.slots.get(i - 1).y = y - centerY + 40;
+			if (layoutChanged) {
+				menu.slots.get(i - 1).x = x - centerX + 88;
+				menu.slots.get(i - 1).y = y - centerY + 40;
+			}
 		}
+
+		if (!layoutChanged) {
+			return;
+		}
+
 		menu.slots.get(slots).x = 80;
 		menu.slots.get(slots).y = -12;
 
 		for (int i = slots + 1; i < menu.getCharmSlotCount(); i++) {
 			menu.slots.get(i).x = -999;
 		}
+		laidOutCharmCount = slots;
+		updateSlotWidgets();
 	}
 
 }

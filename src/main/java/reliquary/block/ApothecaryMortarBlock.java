@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -81,7 +82,7 @@ public class ApothecaryMortarBlock extends Block implements EntityBlock, ICreati
 			}
 
 			if (mortar.usePestle(level)) {
-				level.playSound(null, pos, soundType.getStepSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+				playPestleSound(state, level, pos);
 				player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 				return InteractionResult.CONSUME;
 			}
@@ -115,8 +116,7 @@ public class ApothecaryMortarBlock extends Block implements EntityBlock, ICreati
 
 			if (!putItemInSlot) {
 				if (mortar.usePestle(level)) {
-					level.playSound(null, pos, soundType.getStepSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F,
-							soundType.getPitch() * 0.8F);
+					playPestleSound(state, level, pos);
 					return InteractionResult.CONSUME;
 				} else {
 					return InteractionResult.FAIL;
@@ -126,6 +126,12 @@ public class ApothecaryMortarBlock extends Block implements EntityBlock, ICreati
 			}
 			return InteractionResult.SUCCESS;
 		}).orElse(InteractionResult.FAIL);
+	}
+
+	private void playPestleSound(BlockState state, Level level, BlockPos pos) {
+		BlockSoundSet sounds = state.getSounds(level, pos, null);
+		sounds.stepSound()
+				.ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
 	}
 
 	@Nullable

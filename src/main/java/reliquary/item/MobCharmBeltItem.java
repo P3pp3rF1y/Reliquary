@@ -2,6 +2,7 @@ package reliquary.item;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +12,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -51,9 +53,12 @@ public class MobCharmBeltItem extends ItemBase implements ICuriosItem {
 
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
 			int registeredCharmCount = MobCharmRegistry.getRegisteredNames().size();
-			serverPlayer.openMenu(new SimpleMenuProvider((w, p, pl) -> new MobCharmBeltMenu(w, p, stack, registeredCharmCount), stack.getHoverName()), buf -> {
-				buf.writeBoolean(hand == InteractionHand.MAIN_HAND);
-				buf.writeVarInt(registeredCharmCount);
+			serverPlayer.openMenu(new SimpleMenuProvider((w, p, pl) -> new MobCharmBeltMenu(w, p, stack, registeredCharmCount), stack.getHoverName()) {
+				@Override
+				public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+					buf.writeBoolean(hand == InteractionHand.MAIN_HAND);
+					buf.writeVarInt(registeredCharmCount);
+				}
 			});
 		}
 

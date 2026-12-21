@@ -29,12 +29,12 @@ public class MobCharmBeltMenu extends AbstractContainerMenu {
 
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 113 + i * 18));
+				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 113 + i * 18, Slot.Section.INVENTORY));
 			}
 		}
 
 		for (int k = 0; k < 9; ++k) {
-			addSlot(new Slot(playerInventory, k, 8 + k * 18, 171));
+			addSlot(new Slot(playerInventory, k, 8 + k * 18, 171, Slot.Section.HOTBAR));
 		}
 	}
 

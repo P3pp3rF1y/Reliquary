@@ -12,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,7 +32,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -127,7 +126,7 @@ public class ApothecaryCauldronBlockEntity extends BlockEntityBase implements IJ
 	}
 
 	private float getRenderLiquidLevel() {
-		int j = Mth.clamp(getLiquidLevel(), 0, 3);
+		int j = Math.clamp(getLiquidLevel(), 0, 3);
 		return (6 + 3 * j) / 16.0F;
 	}
 
@@ -480,7 +479,7 @@ public class ApothecaryCauldronBlockEntity extends BlockEntityBase implements IJ
 
 	private Boolean drainWater(Player player, ResourceHandler<FluidResource> fh) {
 		try (Transaction tx = Transaction.openRoot()) {
-			if (fh.extract(FluidResource.of(Fluids.WATER), FluidType.BUCKET_VOLUME, tx) < FluidType.BUCKET_VOLUME) {
+			if (fh.extract(FluidResource.of(Fluids.WATER), FluidInstance.BUCKET_VOLUME, tx) < FluidInstance.BUCKET_VOLUME) {
 				return false;
 			}
 			if (!player.isCreative()) {

@@ -158,13 +158,14 @@ public class PotionHelper {
 		// add each effect to the counter list. if it appears twice, add it to the potionEffectList too.
 		for (PotionIngredient ingredient : ingredients) {
 			for (MobEffectInstance effect : ingredient.getEffects()) {
-				if (potionEffectCounterList.containsKey(effect.getEffect().getKey())) {
-					potionEffectList.add(effect.getEffect().getKey());
-					potionEffectCounterList.get(effect.getEffect().getKey()).add(effect);
+				ResourceKey<MobEffect> effectKey = effect.getEffect().unwrapKey().orElseThrow();
+				if (potionEffectCounterList.containsKey(effectKey)) {
+					potionEffectList.add(effectKey);
+					potionEffectCounterList.get(effectKey).add(effect);
 				} else {
 					ArrayList<MobEffectInstance> effects = new ArrayList<>();
 					effects.add(effect);
-					potionEffectCounterList.put(effect.getEffect().getKey(), effects);
+					potionEffectCounterList.put(effectKey, effects);
 				}
 			}
 		}

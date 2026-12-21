@@ -2,7 +2,9 @@ package reliquary.data;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 import reliquary.reference.Config;
 
 public class EntityLootEnabledCondition implements LootItemCondition {
@@ -15,6 +17,16 @@ public class EntityLootEnabledCondition implements LootItemCondition {
 	@Override
 	public MapCodec<? extends LootItemCondition> codec() {
 		return CODEC;
+	}
+
+	@Override
+	public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
+	public void validate(ValidationContext context) {
+		// This condition reads mod config only, not the loot context.
 	}
 
 	@Override

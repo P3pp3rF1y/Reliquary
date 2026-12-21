@@ -29,6 +29,8 @@ import static reliquary.item.IceMagusRodItem.ICE_PARTICLE;
 
 @SuppressWarnings({"squid:S2160", "squid:MaximumInheritanceDepth"})
 public class SpecialSnowball extends ThrowableItemProjectile {
+	private static final ParticleOptions SNOWBALL_PARTICLE = new ItemParticleOption(ParticleTypes.ITEM,
+			ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.SNOWBALL)));
 	private boolean fromGlacialStaff;
 
 	public SpecialSnowball(EntityType<SpecialSnowball> entityType, Level level) {
@@ -63,7 +65,7 @@ public class SpecialSnowball extends ThrowableItemProjectile {
 	@Override
 	protected void onHit(HitResult result) {
 		for (int var3 = 0; var3 < 8; ++var3) {
-			level().addParticle(ParticleTypes.ITEM_SNOWBALL, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+			level().addParticle(SNOWBALL_PARTICLE, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
 		}
 
 		if (!level().isClientSide()) {
@@ -119,7 +121,7 @@ public class SpecialSnowball extends ThrowableItemProjectile {
 		if (id == 3) {
 			ItemStack stack = getItem();
 			ParticleOptions particleData = stack.isEmpty()
-					? ParticleTypes.ITEM_SNOWBALL
+					? SNOWBALL_PARTICLE
 					: new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack));
 
 			for (int i = 0; i < 8; ++i) {

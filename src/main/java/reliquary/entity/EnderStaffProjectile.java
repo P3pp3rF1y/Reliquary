@@ -127,7 +127,7 @@ public class EnderStaffProjectile extends ThrowableProjectile implements ItemSup
 				EventHooks.onEnderPearlLand(serverPlayer, targetX, targetY, targetZ, new ThrownEnderpearl(level(), serverPlayer, getItem()), 0, result);
 			}
 
-			thrower.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.0f);
+			level().playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.ENDERMAN_TELEPORT, thrower.getSoundSource(), 1.0f, 1.0f);
 			thrower.teleportTo(targetX, targetY, targetZ);
 		}
 		discard();
