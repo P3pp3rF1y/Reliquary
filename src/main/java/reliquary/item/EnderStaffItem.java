@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jspecify.annotations.Nullable;
 import reliquary.entity.EnderStaffProjectile;
 import reliquary.init.ModBlocks;
@@ -314,7 +314,7 @@ public class EnderStaffItem extends ChargeableItem implements IScrollableItem {
 		CAST("cast"), LONG_CAST("long_cast"), NODE_WARP("node_warp");
 
 		public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
-		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Mode.class);
+		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = ByteBufCodecs.enumCodec(Mode.class, Mode::ordinal).cast();
 
 		private final String name;
 

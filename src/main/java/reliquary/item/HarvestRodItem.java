@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -35,7 +36,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.SpecialPlantable;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -647,7 +647,7 @@ public class HarvestRodItem extends ChargeableItem implements IScrollableItem {
 		BONE_MEAL, PLANTABLE, HOE;
 
 		public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
-		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Mode.class);
+		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = ByteBufCodecs.enumCodec(Mode.class, Mode::ordinal).cast();
 
 		@Override
 		public String getSerializedName() {

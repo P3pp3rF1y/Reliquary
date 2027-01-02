@@ -9,6 +9,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +37,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
@@ -453,7 +453,7 @@ public class PyromancerStaffItem extends ChargeableItem implements IScrollableIt
 		BLAZE, FIRE_CHARGE, ERUPTION, FLINT_AND_STEEL;
 
 		public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
-		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Mode.class);
+		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = ByteBufCodecs.enumCodec(Mode.class, Mode::ordinal).cast();
 
 		@Override
 		public String getSerializedName() {

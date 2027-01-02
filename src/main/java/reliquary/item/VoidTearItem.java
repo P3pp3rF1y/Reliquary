@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +34,6 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -440,7 +440,7 @@ public class VoidTearItem extends ChargeableItem implements IScrollableItem {
 		ONE_STACK, FULL_INVENTORY, NO_REFILL;
 
 		public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
-		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Mode.class);
+		public static final StreamCodec<FriendlyByteBuf, Mode> STREAM_CODEC = ByteBufCodecs.enumCodec(Mode.class, Mode::ordinal).cast();
 
 		@Override
 		public String getSerializedName() {
